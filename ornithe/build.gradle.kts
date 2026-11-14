@@ -3,9 +3,6 @@ plugins {
     id("ploceus") version "1.17.6"
 }
 
-group = "com.ventooth"
-version = providers.exec { commandLine("git", "describe", "--tags", "--dirty") }.standardOutput.asText.get().trim()
-
 base {
     archivesName = "swansong-mc1.8.9"
 }

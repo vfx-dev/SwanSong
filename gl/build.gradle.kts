@@ -2,8 +2,6 @@ plugins {
     id("java-library")
 }
 
-group = "com.ventooth"
-
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -22,8 +20,6 @@ repositories {
 
 dependencies {
     api(project(":shaderpack"))
-
-    annotationProcessor(compileOnly("org.projectlombok:lombok:1.18.42")!!)
 
     compileOnly("org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209") { isTransitive = false }
     compileOnly("net.java.dev.jna:jna:5.17.0")

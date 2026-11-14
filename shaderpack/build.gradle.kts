@@ -2,8 +2,6 @@ plugins {
     id("java-library")
 }
 
-group = "com.ventooth"
-
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -16,8 +14,6 @@ repositories.mavenCentral()
 
 dependencies {
     api(project(":uniforms"))
-
-    annotationProcessor(compileOnly("org.projectlombok:lombok:1.18.42")!!)
 
     compileOnly("org.joml:joml:1.10.8")
     compileOnly("it.unimi.dsi:fastutil:8.5.16")

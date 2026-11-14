@@ -1,7 +1,7 @@
 import com.gtnewhorizons.retrofuturagradle.minecraft.RunMinecraftTask
 
 plugins {
-    id("com.falsepattern.fpgradle-mc") version "4.1.0"
+    id("com.falsepattern.fpgradle-mc")
 }
 
 group = "com.ventooth"
