@@ -1,6 +1,9 @@
 name: maven.yml
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   maven:
