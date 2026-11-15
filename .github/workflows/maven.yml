@@ -16,7 +16,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: ./gradlew :uniforms:publish :shaderpack:publish :gl:publish
+      - run: ./gradlew assemble #:uniforms:publish :shaderpack:publish :gl:publish
         env:
           MAVEN_DEPLOY_USER: ${{ secrets.MAVEN_DEPLOY_USER }}
           MAVEN_DEPLOY_PASSWORD: ${{ secrets.MAVEN_DEPLOY_PASSWORD }}
