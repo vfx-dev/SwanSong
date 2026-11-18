@@ -15,6 +15,10 @@ listOf("uniforms", "shaderpack", "gl").forEach { module ->
         apply(plugin = "maven-publish")
         apply<com.falsepattern.fpgradle.module.lombok.FPLombokPlugin>()
 
+        configure<JavaPluginExtension> {
+            withSourcesJar()
+        }
+
         configure<PublishingExtension> {
             publications.create<MavenPublication>("maven") {
                 artifactId = "swansong-$module"
