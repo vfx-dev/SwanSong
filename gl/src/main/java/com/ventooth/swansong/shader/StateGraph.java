@@ -97,6 +97,11 @@ public class StateGraph {
         current = to;
     }
 
+    public void reset() {
+        stack.clear();
+        current = Unmanaged;
+    }
+
     public boolean isManaged() {
         return current != Unmanaged;
     }

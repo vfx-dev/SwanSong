@@ -1098,6 +1098,14 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         fixed.manager.use(shaderStack.pop());
     }
 
+    public void abortFrame() {
+        unlockShader();
+        shaderStack.clear();
+        ShaderEntityData.get().reset();
+        graph.reset();
+        use(null);
+    }
+
     public void lockShader() {
         useShaderLocked = true;
     }

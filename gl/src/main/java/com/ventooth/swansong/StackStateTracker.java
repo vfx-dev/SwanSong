@@ -86,6 +86,14 @@ public class StackStateTracker<T> {
         return keys.isEmpty();
     }
 
+    public void clear() {
+        storage.clear();
+        keys.clear();
+        if (traces != null) {
+            traces.clear();
+        }
+    }
+
     public void addStackState(StringBuilder b) {
         b.append("\nStack contents (from top to bottom):\n");
         for (int i = keys.size() - 1; i >= 0; i--) {
