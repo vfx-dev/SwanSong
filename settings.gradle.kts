@@ -14,5 +14,6 @@ include("uniforms")
 include("shaderpack")
 include("gl")
 include("forge1710")
+include("forge1122")
 
 rootProject.name = "SwanSong"

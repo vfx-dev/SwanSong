@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ventooth.swansong.forge1122.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "mixins.swansong.refmap.json",
+  "client": [
+    "BufferBuilderMixin",
+    "EntityRendererMixin",
+    "FontRendererMixin",
+    "GuiVideoSettingsMixin",
+    "ItemRendererMixin",
+    "LayerArmorBaseMixin",
+    "LayerEnderDragonDeathMixin",
+    "LayerEnderDragonEyesMixin",
+    "LayerEndermanEyesMixin",
+    "LayerSpiderEyesMixin",
+    "MinecraftMixin",
+    "RenderChunkMixin",
+    "RenderFishMixin",
+    "RenderGlobalMixin",
+    "RenderItemMixin",
+    "RenderLightningBoltMixin",
+    "RenderLivingBaseMixin",
+    "RenderLivingMixin",
+    "RenderManagerMixin",
+    "RenderMixin",
+    "TileEntityBeaconRendererMixin",
+    "TileEntityEndPortalRendererMixin",
+    "VboRenderListMixin",
+    "WorldVertexBufferUploaderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

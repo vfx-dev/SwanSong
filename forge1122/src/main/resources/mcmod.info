@@ -1,0 +1,15 @@
+[
+  {
+    "modid"       : "swansong",
+    "name"        : "SwanSong",
+    "description" : "There's a swan song coming for you...",
+    "version"     : "${modVersion}",
+    "mcversion"   : "1.12.2",
+    "url"         : "https://github.com/vfx-dev/SwanSong",
+    "authorList"  : ["Ven", "FalsePattern"],
+    "credits"     : "OG ShaderMod devs: (daxnitro, id_miner and karyonix), Rally for giving me the final reason to develop this",
+    "logoFile"    : "swansong.png",
+    "screenshots" : [],
+    "dependencies": []
+  }
+]
