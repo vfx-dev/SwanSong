@@ -2,7 +2,6 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         maven("https://maven.fabricmc.net/")
-        maven("https://maven.ornithemc.net/releases")
         mavenCentral()
     }
 }
@@ -15,6 +14,5 @@ include("uniforms")
 include("shaderpack")
 include("gl")
 include("forge1710")
-include("ornithe")
 
 rootProject.name = "SwanSong"
