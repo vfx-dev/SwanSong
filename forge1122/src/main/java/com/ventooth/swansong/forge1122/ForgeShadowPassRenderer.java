@@ -17,6 +17,8 @@ import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.client.ForgeHooksClient;
 
+import org.lwjgl.opengl.GL11;
+
 public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
     private final ShadowFrustum frustum = new ShadowFrustum();
     private final ICamera camera = new ICamera() {
@@ -49,9 +51,9 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
               .moveTo(Node.ShadowBegin);
         var perspective = mc.gameSettings.thirdPersonView;
         mc.gameSettings.thirdPersonView = 1;
-        GlStateManager.matrixMode(5889);
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
         GlStateManager.pushMatrix();
-        GlStateManager.matrixMode(5888);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         GlStateManager.pushMatrix();
         mc.entityRenderer.setupCameraTransform(partialTick, 2);
         engine.state()
@@ -59,7 +61,7 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
         ActiveRenderInfo.updateRenderInfo(mc.player, false);
         buffers.shadow.bindDraw();
         GlStateManager.clearColor(1F, 1F, 1F, 1F);
-        GlStateManager.clear(16640);
+        GlStateManager.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
         frustum.shadowModelViewMatrix.set(engine.state()
                                                 .shadowModelView());
         frustum.begin();
@@ -73,15 +75,15 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
                                       (float) bounds.maxZ);
         }
         frustum.end();
-        GlStateManager.shadeModel(7425);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
         GlStateManager.enableDepth();
-        GlStateManager.depthFunc(515);
+        GlStateManager.depthFunc(GL11.GL_LEQUAL);
         GlStateManager.depthMask(true);
         GlStateManager.colorMask(true, true, true, true);
         GlStateManager.disableCull();
         mc.getTextureManager()
           .bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        GlStateManager.matrixMode(5888);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         GlStateManager.pushMatrix();
         GlStateManager.enableAlpha();
         renderGlobal.displayListEntitiesDirty = true;
@@ -94,9 +96,9 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
         renderGlobal.renderBlockLayer(BlockRenderLayer.SOLID, partialTick, 2, viewEntity);
         renderGlobal.renderBlockLayer(BlockRenderLayer.CUTOUT_MIPPED, partialTick, 2, viewEntity);
         renderGlobal.renderBlockLayer(BlockRenderLayer.CUTOUT, partialTick, 2, viewEntity);
-        GlStateManager.shadeModel(7424);
-        GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.matrixMode(5888);
+        GlStateManager.shadeModel(GL11.GL_FLAT);
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
         RenderHelper.enableStandardItemLighting();
@@ -104,7 +106,7 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
         renderGlobal.renderEntities(viewEntity, camera, partialTick);
         ForgeHooksClient.setRenderPass(-1);
         RenderHelper.disableStandardItemLighting();
-        GlStateManager.matrixMode(5888);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         GlStateManager.popMatrix();
         engine.unlockShader();
         engine.blitDepth(buffers.shadowDepthTex0, buffers.shadowDepthTex1);
@@ -113,15 +115,15 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
         GlStateManager.depthMask(true);
         GlStateManager.disableBlend();
         GlStateManager.enableCull();
-        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        GlStateManager.alphaFunc(516, 0.1F);
+        GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
         mc.getTextureManager()
           .bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        GlStateManager.shadeModel(7425);
+        GlStateManager.shadeModel(GL11.GL_SMOOTH);
         engine.graph()
               .moveTo(Node.ShadowChunk1);
         renderGlobal.renderBlockLayer(BlockRenderLayer.TRANSLUCENT, partialTick, 2, viewEntity);
-        GlStateManager.shadeModel(7424);
+        GlStateManager.shadeModel(GL11.GL_FLAT);
         GlStateManager.depthMask(true);
         GlStateManager.enableCull();
         GlStateManager.disableBlend();
@@ -140,11 +142,11 @@ public final class ForgeShadowPassRenderer implements ShadowPassRenderer {
         if (shadow.colorMipmapEnabled(1)) {
             engine.genMipmap(buffers.shadowColorTex1);
         }
-        GlStateManager.matrixMode(5888);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         GlStateManager.popMatrix();
-        GlStateManager.matrixMode(5889);
+        GlStateManager.matrixMode(GL11.GL_PROJECTION);
         GlStateManager.popMatrix();
-        GlStateManager.matrixMode(5888);
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, 0);
         renderGlobal.displayListEntitiesDirty = true;
         mc.getTextureManager()
