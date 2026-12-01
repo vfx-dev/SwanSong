@@ -26,13 +26,11 @@ import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.Sys;
 
-import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 
 import cpw.mods.fml.common.Loader;
-import cpw.mods.fml.common.registry.GameRegistry;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -49,11 +47,6 @@ public final class PlatformHooks {
 
     public static void install() {
         ensureJnaAvailable();
-    }
-
-    static @Nullable Integer findBlockId(String modId, String blockName) {
-        val block = GameRegistry.findBlock(modId, blockName);
-        return block == null ? null : Block.getIdFromBlock(block);
     }
 
     static @Nullable Path uniformDumpDir() {

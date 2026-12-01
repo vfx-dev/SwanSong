@@ -102,7 +102,7 @@ class FixedEngineState {
             return null;
         }
         b.pack = pack;
-        b.remapper = BlockIDRemapper.createRemapper(pack, engine.host()::findBlockId);
+        b.remapper = BlockIDRemapper.createRemapper(pack, engine.host());
 
         if (report != null) {
             report.name = pack.name();

@@ -17,18 +17,23 @@ import com.ventooth.swansong.pbr.PBRTextureEngine;
 import com.ventooth.swansong.resources.pack.DimensionInfo;
 import com.ventooth.swansong.shader.HostRenderer;
 import com.ventooth.swansong.shader.Report;
+import com.ventooth.swansong.shader.mappings.BlockStateInfo;
 import lombok.val;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
+import cpw.mods.fml.common.registry.GameRegistry;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.List;
 
 // TODO: [VEN_PLS_REVIEW] does each method match master's inline code?
 public final class McHostRenderer implements HostRenderer {
@@ -181,8 +186,9 @@ public final class McHostRenderer implements HostRenderer {
     }
 
     @Override
-    public @Nullable Integer findBlockId(String modId, String blockName) {
-        return PlatformHooks.findBlockId(modId, blockName);
+    public List<BlockStateInfo> findBlockStates(String modId, String blockName) {
+        val block = GameRegistry.findBlock(modId, blockName);
+        return block == null ? List.of() : findBlockStates(Block.getIdFromBlock(block));
     }
 
     @Override

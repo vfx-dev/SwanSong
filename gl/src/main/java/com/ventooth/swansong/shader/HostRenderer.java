@@ -12,6 +12,7 @@ package com.ventooth.swansong.shader;
 
 import com.ventooth.swansong.resources.ShaderPackManager;
 import com.ventooth.swansong.resources.pack.DimensionInfo;
+import com.ventooth.swansong.shader.mappings.BlockStateLookup;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -20,7 +21,7 @@ import java.io.InputStream;
 import java.io.FileNotFoundException;
 
 // TODO: [VEN_PLS_REVIEW] anything 1.7.10 needs missing, or platform bits leaked in?
-public interface HostRenderer {
+public interface HostRenderer extends BlockStateLookup {
     default InputStream openResource(String location) throws IOException {
         throw new FileNotFoundException(location);
     }
@@ -72,10 +73,6 @@ public interface HostRenderer {
     ShaderPackManager shaderPacks();
 
     default @Nullable Path uniformDumpDir() {
-        return null;
-    }
-
-    default @Nullable Integer findBlockId(String modId, String blockName) {
         return null;
     }
 

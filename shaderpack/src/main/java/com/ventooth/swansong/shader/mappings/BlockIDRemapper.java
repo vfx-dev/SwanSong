@@ -10,12 +10,10 @@
 
 package com.ventooth.swansong.shader.mappings;
 
-import com.ventooth.swansong.Share;
 import com.ventooth.swansong.resources.pack.ShaderPack;
-import it.unimi.dsi.fastutil.ints.IntArraySet;
-import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -25,36 +23,29 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
-import java.util.function.BiFunction;
+import java.util.Map;
+import java.util.Set;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class BlockIDRemapper {
     private static final String PROP_FILE_NAME = "block.properties";
+    private static final int UNMAPPED = Integer.MIN_VALUE;
 
-
-    private final @NotNull List<List<MetaMapping>> patterns;
+    private final @NotNull Long2IntOpenHashMap ids;
 
     public int remap(int id, int meta) {
-        if (id < 0 || id >= patterns.size()) {
-            return id;
-        }
-        val mappings = patterns.get(id);
-        if (mappings == null) {
-            return id;
-        }
-        //noinspection ForLoopReplaceableByForEach
-        for (int i = 0, mappingsSize = mappings.size(); i < mappingsSize; i++) {
-            var mapping = mappings.get(i);
-            if (mapping.matches(meta)) {
-                return mapping.outputID();
-            }
-        }
-        return id;
+        val outputId = ids.get(key(id, meta));
+        return outputId == UNMAPPED ? id : outputId;
     }
 
-    public static @Nullable BlockIDRemapper createRemapper(@NotNull ShaderPack pack,
-                                                           BiFunction<String, String, Integer> blockIdLookup) {
+    private static long key(int id, int meta) {
+        return (long) meta << 32 | (id & 0xFFFFFFFFL);
+    }
+
+    public static @Nullable BlockIDRemapper createRemapper(@NotNull ShaderPack pack, BlockStateLookup lookup) {
         val path = pack.absolutize(null, PROP_FILE_NAME);
         try {
             if (!pack.has(path)) {
@@ -70,116 +61,120 @@ public class BlockIDRemapper {
         } catch (IOException e) {
             return null;
         }
-        ArrayList<List<MetaMapping>> mappings = null;
+        return parse(properties, lookup);
+    }
+
+    static @Nullable BlockIDRemapper parse(Iterable<Map.Entry<String, String>> properties, BlockStateLookup lookup) {
+        val ids = new Long2IntOpenHashMap();
+        ids.defaultReturnValue(UNMAPPED);
         for (val prop : properties) {
             val key = prop.getKey();
-            val value = prop.getValue();
             final int outputId;
             try {
-                final String blockIdStr;
-                if (key.startsWith("block.")) {
-                    blockIdStr = key.substring("block.".length());
-                } else {
-                    blockIdStr = key;
-                }
-                outputId = Integer.parseInt(blockIdStr);
+                outputId = Integer.parseInt(key.startsWith("block.") ? key.substring("block.".length()) : key);
             } catch (NumberFormatException ignored) {
                 continue;
             }
-            if (mappings == null) {
-                mappings = new ArrayList<>();
+            for (val part : StringUtils.split(prop.getValue(), null)) {
+                parsePattern(outputId, part, ids, lookup);
             }
-            parsePatterns(outputId, value, mappings, blockIdLookup);
         }
         // TODO: Figure out some kind of logging? Append to report probably.
-        return mappings == null ? null : new BlockIDRemapper(mappings);
-    }
-
-    private static void parsePatterns(int outputId,
-                                      @NotNull String property,
-                                      ArrayList<List<MetaMapping>> result,
-                                      BiFunction<String, String, Integer> blockIdLookup) {
-        val parts = StringUtils.split(property, null);
-        for (val part : parts) {
-            parsePattern(outputId, part, result, blockIdLookup);
-        }
+        return ids.isEmpty() ? null : new BlockIDRemapper(ids);
     }
 
     private static void parsePattern(int outputId,
                                      @NotNull String pattern,
-                                     ArrayList<List<MetaMapping>> result,
-                                     BiFunction<String, String, Integer> blockIdLookup) {
+                                     Long2IntOpenHashMap ids,
+                                     BlockStateLookup lookup) {
         val parts = StringUtils.split(pattern, ':');
         final String modId;
         final String block;
-        final int metaStartOffset;
+        final int filterStartOffset;
         if (parts.length >= 2 && isBlockName(parts[1])) {
             modId = parts[0];
             block = parts[1];
-            metaStartOffset = 2;
+            filterStartOffset = 2;
         } else {
             modId = "minecraft";
             block = parts[0];
-            metaStartOffset = 1;
+            filterStartOffset = 1;
         }
         if (block.isEmpty()) {
             //TODO log warning
             return;
         }
-        val blocks = resolveBlocksIDs(modId, block, blockIdLookup);
-        if (blocks == null) {
+        val states = resolveBlockStates(modId, block, lookup);
+        if (states == null) {
             //TODO log warning
             return;
         }
 
-        for (int i = 0, blocksSize = blocks.size(); i < blocksSize; i++) {
-            val blockId = blocks.getInt(i);
-            final IntSet metas;
-            if (parts.length <= metaStartOffset) {
-                metas = null;
-            } else {
-                metas = resolveBlockMetas(parts[metaStartOffset]);
-                if (metas == null) {
-                    //TODO log warning
-                    continue;
+        IntSet metas = null;
+        val properties = new HashMap<String, Set<String>>();
+        for (int i = filterStartOffset; i < parts.length; i++) {
+            val filter = parts[i];
+            val eq = filter.indexOf('=');
+            if (eq >= 0) {
+                properties.put(filter.substring(0, eq), Set.copyOf(Arrays.asList(StringUtils.split(filter.substring(eq + 1), ','))));
+                continue;
+            }
+            if (filter.isEmpty() || !Character.isDigit(filter.charAt(0))) {
+                //TODO log warning
+                return;
+            }
+            val list = IntParsingUtils.parseUnsignedIntMulti(filter);
+            if (list == null) {
+                //TODO log warning
+                return;
+            }
+            if (metas == null) {
+                metas = new IntOpenHashSet();
+            }
+            metas.addAll(list);
+        }
+
+        for (val state : states) {
+            if (matches(state, metas, properties)) {
+                val key = key(state.id(), state.meta());
+                if (!ids.containsKey(key)) {
+                    ids.put(key, outputId);
                 }
             }
-            result.ensureCapacity(blockId);
-            while (blockId >= result.size()) {
-                result.add(null);
-            }
-            var mappingsList = result.get(blockId);
-            if (mappingsList == null) {
-                result.set(blockId, mappingsList = new ArrayList<>());
-            }
-            if (MetaMapping.mergeInto(mappingsList, outputId, metas) == MetaMapping.Status.DuplicateWildcard) {
-                Share.log.warn("Duplicate wildcard values for block ID: {}", blockId);
+        }
+    }
+
+    private static boolean matches(BlockStateInfo state, @Nullable IntSet metas, Map<String, Set<String>> properties) {
+        if (metas != null && !metas.contains(state.meta())) {
+            return false;
+        }
+        for (val property : properties.entrySet()) {
+            val value = state.properties().get(property.getKey());
+            if (value == null || !property.getValue().contains(value)) {
+                return false;
             }
         }
+        return true;
     }
 
     private static boolean isBlockName(@NotNull String str) {
         return !str.isEmpty() && !Character.isDigit(str.charAt(0)) && !str.contains("=");
     }
 
-    private static @Nullable IntList resolveBlocksIDs(@NotNull String modId,
-                                                      @NotNull String blockName,
-                                                      BiFunction<String, String, Integer> blockIdLookup) {
+    private static @Nullable List<BlockStateInfo> resolveBlockStates(@NotNull String modId,
+                                                                     @NotNull String blockName,
+                                                                     BlockStateLookup lookup) {
         if (!Character.isDigit(blockName.charAt(0))) {
-            val blockId = blockIdLookup.apply(modId, blockName);
-            return blockId == null ? null : IntList.of(blockId.intValue());
+            return lookup.findBlockStates(modId, blockName);
         }
-
-        return IntParsingUtils.parseUnsignedIntMulti(blockName);
-    }
-
-    private static @Nullable IntSet resolveBlockMetas(@NotNull String str) {
-        if (str.isEmpty() || !Character.isDigit(str.charAt(0))) {
-            //TODO log warning
+        val ids = IntParsingUtils.parseUnsignedIntMulti(blockName);
+        if (ids == null) {
             return null;
-        } else {
-            val theList = IntParsingUtils.parseUnsignedIntMulti(str);
-            return theList == null ? null : theList.size() < 8 ? new IntArraySet(theList) : new IntOpenHashSet(theList);
         }
+        val states = new ArrayList<BlockStateInfo>();
+        for (int i = 0; i < ids.size(); i++) {
+            states.addAll(lookup.findBlockStates(ids.getInt(i)));
+        }
+        return states;
     }
 }
