@@ -87,8 +87,7 @@ public class MacroInterpreter {
             boolean doDisable;
             val tag = taggedLine.tag();
             if (tag == TaggedLine.Tag.Macro) {
-                val macro = taggedLine.text()
-                                      .trim();
+                val macro = normalizeDirective(taggedLine.text());
                 if (processIfdef(macro)) {
                     doDisable = true;
                 } else if (processIfndef(macro)) {
@@ -129,6 +128,26 @@ public class MacroInterpreter {
             }
             outCode.add(taggedLine);
         }
+    }
+
+    static String normalizeDirective(String line) {
+        val txt = line.trim();
+        val len = txt.length();
+        if (len == 0 || txt.charAt(0) != '#') {
+            return txt;
+        }
+        int nameStart = 1;
+        while (nameStart < len && Character.isWhitespace(txt.charAt(nameStart))) {
+            nameStart++;
+        }
+        int nameEnd = nameStart;
+        while (nameEnd < len && Character.isLetter(txt.charAt(nameEnd))) {
+            nameEnd++;
+        }
+        val rest = txt.substring(nameEnd)
+                      .trim();
+        val name = txt.substring(nameStart, nameEnd);
+        return rest.isEmpty() ? "#" + name : "#" + name + " " + rest;
     }
 
     private static String[] split(String macro) {
