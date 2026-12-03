@@ -277,7 +277,7 @@ public abstract class Option {
         private static final int GROUP_NAME = 2;
         private static final int GROUP_VALUE = 3;
         private static final int GROUP_ALLOWED = 4;
-        private static final Pattern DEFINE_REGEX = Pattern.compile("^\\s*(//)?\\s*#define\\s+" +
+        private static final Pattern DEFINE_REGEX = Pattern.compile("^\\s*(//)?\\s*#\\s*define\\s+" +
                                                                     REGEX_NAME +
                                                                     "(?:\\s+" +
                                                                     REGEX_VALUE +

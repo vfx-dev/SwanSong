@@ -13,6 +13,7 @@ package com.ventooth.swansong.shader.preprocessor.util;
 import com.ventooth.swansong.Share;
 import com.ventooth.swansong.shader.preprocessor.FSProvider;
 import com.ventooth.swansong.shader.preprocessor.TaggedLine;
+import com.ventooth.swansong.shader.preprocessor.macro.MacroInterpreter;
 import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -53,9 +54,8 @@ public class RecursiveIncluder {
     }
 
     private boolean isInclude(String line) {
-        return line.contains("#include") &&
-               line.trim()
-                   .startsWith("#include");
+        return MacroInterpreter.normalizeDirective(line)
+                               .startsWith("#include");
     }
 
     private boolean parseInclude(String line, String file, int lineI, String absPath) {

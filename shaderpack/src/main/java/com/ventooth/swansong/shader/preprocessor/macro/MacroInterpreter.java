@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class MacroInterpreter {
@@ -130,25 +131,13 @@ public class MacroInterpreter {
         }
     }
 
-    static String normalizeDirective(String line) {
-        val txt = line.trim();
-        val len = txt.length();
-        if (len == 0 || txt.charAt(0) != '#') {
-            return txt;
-        }
-        int nameStart = 1;
-        while (nameStart < len && Character.isWhitespace(txt.charAt(nameStart))) {
-            nameStart++;
-        }
-        int nameEnd = nameStart;
-        while (nameEnd < len && Character.isLetter(txt.charAt(nameEnd))) {
-            nameEnd++;
-        }
-        val rest = txt.substring(nameEnd)
-                      .trim();
-        val name = txt.substring(nameStart, nameEnd);
-        return rest.isEmpty() ? "#" + name : "#" + name + " " + rest;
+    public static String normalizeDirective(String line) {
+        return DIRECTIVE_WS.matcher(line.trim())
+                           .replaceFirst("#$1 ")
+                           .trim();
     }
+
+    private static final Pattern DIRECTIVE_WS = Pattern.compile("^#\\s*([A-Za-z_]\\w*)\\s*");
 
     private static String[] split(String macro) {
         return macro.split("\\s+", 2);

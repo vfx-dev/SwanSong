@@ -25,9 +25,10 @@ class MacroInterpreterTest {
     void normalizesDirectiveWhitespace() {
         Assertions.assertEquals("#if defined A && defined B", MacroInterpreter.normalizeDirective("\t#if\tdefined A && defined B"));
         Assertions.assertEquals("#ifdef A", MacroInterpreter.normalizeDirective("#  ifdef \t A"));
-        Assertions.assertEquals("#if (A)", MacroInterpreter.normalizeDirective("#if(A)"));
+        Assertions.assertEquals("#if0", MacroInterpreter.normalizeDirective("#if0"));
         Assertions.assertEquals("#endif", MacroInterpreter.normalizeDirective("#endif\t\t"));
         Assertions.assertEquals("#else", MacroInterpreter.normalizeDirective("# else"));
+        Assertions.assertEquals("#if (1)", MacroInterpreter.normalizeDirective("# if(1)"));
     }
 
     @Test
@@ -41,21 +42,40 @@ class MacroInterpreterTest {
                           "#ifdef VSH",
                           "vsh",
                           "#endif");
-        var lines = new ArrayList<TaggedLine>();
-        for (int i = 0; i < src.size(); i++) {
-            var txt = src.get(i);
-            lines.add(new TaggedLine(1, i + 1, txt, true, txt.startsWith("#") ? TaggedLine.Tag.Macro : TaggedLine.Tag.Standard));
-        }
+        var lines = tag(src);
         var result = MacroInterpreter.interpret(new Int2ObjectOpenHashMap<>(),
                                                 lines,
                                                 List.of("__INTERNAL__", "test"),
                                                 Map.of("VSH", Option.Value.Bool.True),
                                                 false);
-        var live = result.code()
-                         .stream()
-                         .map(TaggedLine::text)
-                         .filter(t -> !t.startsWith("//"))
-                         .toList();
-        Assertions.assertEquals(List.of("vsh"), live);
+        Assertions.assertEquals(List.of("vsh"), live(result));
+    }
+
+    @Test
+    void spacedDefineIsVisibleToSpacedIfdef() {
+        var lines = tag(List.of("# define A", "# ifdef A", "right", "# else", "wrong", "# endif"));
+        var result = MacroInterpreter.interpret(Option.Define.find(lines, false),
+                                                lines,
+                                                List.of("__INTERNAL__", "test"),
+                                                Map.of(),
+                                                false);
+        Assertions.assertEquals(List.of("# define A", "right"), live(result));
+    }
+
+    private static List<TaggedLine> tag(List<String> src) {
+        var lines = new ArrayList<TaggedLine>();
+        for (int i = 0; i < src.size(); i++) {
+            var txt = src.get(i);
+            lines.add(new TaggedLine(1, i + 1, txt, true, txt.startsWith("#") ? TaggedLine.Tag.Macro : TaggedLine.Tag.Standard));
+        }
+        return lines;
+    }
+
+    private static List<String> live(MacroInterpreter.Result result) {
+        return result.code()
+                     .stream()
+                     .map(TaggedLine::text)
+                     .filter(t -> !t.startsWith("//"))
+                     .toList();
     }
 }
