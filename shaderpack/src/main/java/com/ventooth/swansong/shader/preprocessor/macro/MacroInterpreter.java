@@ -87,8 +87,7 @@ public class MacroInterpreter {
             boolean doDisable;
             val tag = taggedLine.tag();
             if (tag == TaggedLine.Tag.Macro) {
-                val macro = taggedLine.text()
-                                      .trim();
+                val macro = taggedLine.text().trim().replace('\t', ' ');
                 if (processIfdef(macro)) {
                     doDisable = true;
                 } else if (processIfndef(macro)) {
