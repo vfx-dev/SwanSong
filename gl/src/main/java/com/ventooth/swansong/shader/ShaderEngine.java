@@ -266,7 +266,6 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         }
         shaderSwitches = 0;
 
-        // TODO: [VEN_PLS_REVIEW] safe to drop this clear since beginRenderWorld clears?
         use(null);
         mcFramebuffer.bind();
     }
@@ -275,7 +274,6 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
     }
 
-    // TODO: [VEN_PLS_REVIEW] ok to skip the depth clear now RenderWorldLast draws after final?
     private void alphaClear() {
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
 

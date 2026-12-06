@@ -35,7 +35,6 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
 
-// TODO: [VEN_PLS_REVIEW] does each method match master's inline code?
 public final class McHostRenderer implements HostRenderer {
     private final McShaderPackManager shaderPacks = new McShaderPackManager(Minecraft.getMinecraft().mcDataDir.toPath());
 
