@@ -50,10 +50,10 @@ public class ShaderPool implements IShaderPool {
         if (shader == null) {
             return null;
         }
-        // TODO: [VEN_PLS_REVIEW] should pack-disabled programs fall back like this?
+
         if (disabled != null) {
             val path = shader.path();
-            if (disabled.contains(path.substring(path.lastIndexOf('/') + 1))) {
+            if (disabled.contains(path) || disabled.contains(path.substring(path.lastIndexOf('/') + 1))) {
                 val fallback = ShaderTypes.getFallback(loc);
                 return fallback == null ? null : borrowShader(fallback, essential);
             }
