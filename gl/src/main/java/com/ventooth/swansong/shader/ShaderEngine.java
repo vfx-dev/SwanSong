@@ -95,6 +95,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
     private DrawBuffers buffers;
     private Set<CompositeTextureData> sampledTextures = EnumSet.noneOf(CompositeTextureData.class);
+    private boolean solidHandPending;
 
     private @Nullable CompositePipeline deferredPipeline;
     private @Nullable CompositePipeline compositePipeline;
@@ -193,7 +194,12 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
         if (!state.isHeldItemTranslucent()) {
             if (host.isHandVisible()) {
-                renderHand(false);
+                if (deferredPipeline == null && !sampledTextures.contains(CompositeTextureData.depthtex1)
+                        && !sampledTextures.contains(CompositeTextureData.depthtex2)) {
+                    solidHandPending = true;
+                } else {
+                    renderHand(false);
+                }
             }
         }
 
@@ -354,6 +360,12 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     }
 
     private void captureLastDepth() {
+        if (solidHandPending) {
+            solidHandPending = false;
+            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+            host.invalidateTextureBindings();
+            renderHand(false);
+        }
         if (state.isHeldItemTranslucent()) {
             if (host.isHandVisible()) {
                 renderHand(true);
@@ -783,6 +795,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     }
 
     public void beginRenderWorld() {
+        solidHandPending = false;
         assert fixed != null : "Not Initialized";
 
         graph.moveTo(Node.BeginFrame);
@@ -1097,6 +1110,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     }
 
     public void abortFrame() {
+        solidHandPending = false;
         unlockShader();
         shaderStack.clear();
         ShaderEntityData.get().reset();

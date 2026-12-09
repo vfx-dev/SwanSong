@@ -671,7 +671,7 @@ public class ShaderLoader {
                                  geom,
                                  frag,
                                  new ObjectArrayList<>(mipmapEnabled),
-                                 pRenderTargets[0]);
+                                 LegacyRenderTargets.resolve(pRenderTargets[0], frag));
     }
 
     private void fetchStage2Data(ShaderStage2Meta stage2, ObjectSet<String> mipmapEnabled) {
