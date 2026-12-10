@@ -349,6 +349,8 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         GL11.glPopMatrix();
 
         GL11.glPopAttrib();
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        host.invalidateTextureBindings();
 
         state.updateRenderStage(MCRenderStage.NONE);
     }
