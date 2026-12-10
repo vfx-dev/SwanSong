@@ -32,9 +32,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class MacroInterpreter {
+    private static final Pattern FRAG_DATA = Pattern.compile("gl_FragData\\s*\\[\\s*([0-7])\\s*]");
+
     //inputs
     private final Int2ObjectMap<Option> inOptions;
     private final List<TaggedLine> inCode;
@@ -46,6 +50,7 @@ public class MacroInterpreter {
     private final BitSet disabled = new BitSet();
     private final BitSet elifChainBranchTaken = new BitSet();
     private int depth = 0;
+    private int maxFragData = 0;
 
     //output
     private String outVersion = null;
@@ -125,8 +130,25 @@ public class MacroInterpreter {
                 if (rt != null) {
                     outRenderTargets = rt;
                 }
+            } else {
+                findFragData(taggedLine.text());
             }
             outCode.add(taggedLine);
+        }
+        if (outRenderTargets == null && maxFragData > 0) {
+            outRenderTargets = IntList.of(IntStream.rangeClosed(0, maxFragData)
+                                                   .toArray());
+        }
+    }
+
+    private void findFragData(String line) {
+        if (!line.contains("gl_FragData")) {
+            return;
+        }
+        val comment = line.indexOf("//");
+        val matcher = FRAG_DATA.matcher(comment < 0 ? line : line.substring(0, comment));
+        while (matcher.find()) {
+            maxFragData = Math.max(maxFragData, matcher.group(1).charAt(0) - '0');
         }
     }
 
