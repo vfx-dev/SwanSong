@@ -131,7 +131,7 @@ public class ConfigProfile extends ConfigEntryBase implements ConfigEntry.Profil
                               .split("\\s+");
             val result = new Object2ObjectOpenHashMap<String, Option.Value>();
             for (val part : parts) {
-                val halves = part.split("=", 2);
+                val halves = part.split("[:=]", 2);
                 if (halves.length == 1) {
                     if (part.startsWith("profile.")) {
                         val profName = part.substring("profile.".length());
