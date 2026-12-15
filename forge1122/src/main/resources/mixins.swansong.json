@@ -27,6 +27,7 @@
     "RenderMixin",
     "TileEntityBeaconRendererMixin",
     "TileEntityEndPortalRendererMixin",
+    "TileEntitySignRendererMixin",
     "VboRenderListMixin",
     "WorldVertexBufferUploaderMixin"
   ],

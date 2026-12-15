@@ -89,6 +89,7 @@ public enum Mixin implements IMixins {
                  "hooks.RenderLivingMixin",
                  "hooks.RenderMixin",
                  "hooks.TileEntityBeaconRendererMixin",
+                 "hooks.TileEntitySignRendererMixin",
                  "hooks.RendererLivingEntityMixin",
                  "hooks.MixinRenderBlocks",
                  "hooks.BlockMixin",
