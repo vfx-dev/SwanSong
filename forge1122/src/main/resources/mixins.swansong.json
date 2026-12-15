@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "mixins.swansong.refmap.json",
   "client": [
+    "AbstractTextureMixin",
     "BufferBuilderMixin",
     "EntityRendererMixin",
     "FontRendererMixin",
@@ -25,6 +26,10 @@
     "RenderLivingMixin",
     "RenderManagerMixin",
     "RenderMixin",
+    "SimpleTextureMixin",
+    "TextureAtlasSpriteAccessor",
+    "TextureManagerMixin",
+    "TextureMapMixin",
     "TileEntityBeaconRendererMixin",
     "TileEntityEndPortalRendererMixin",
     "TileEntitySignRendererMixin",
