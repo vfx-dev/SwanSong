@@ -52,14 +52,24 @@ public class ShaderPool implements IShaderPool {
         }
 
         if (disabled != null) {
-            val path = shader.path();
-            if (disabled.contains(path) || disabled.contains(path.substring(path.lastIndexOf('/') + 1))) {
+            if (isDisabled(shader.path())) {
                 val fallback = ShaderTypes.getFallback(loc);
                 return fallback == null ? null : borrowShader(fallback, essential);
+            }
+            val source = shader.actualShaderType();
+            if (!source.equals(loc)) {
+                val sourceShader = programs.get(source);
+                if (sourceShader != null && isDisabled(sourceShader.path())) {
+                    return borrowShader(source, essential);
+                }
             }
         }
         borrowed.add(loc);
         return shader;
+    }
+
+    private boolean isDisabled(String path) {
+        return disabled.contains(path) || disabled.contains(path.substring(path.lastIndexOf('/') + 1));
     }
 
     public synchronized void setDisabled(ObjectSet<String> disabled) {
