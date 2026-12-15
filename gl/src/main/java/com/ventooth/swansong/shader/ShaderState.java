@@ -599,8 +599,8 @@ public abstract class ShaderState {
         GL11.glRotated(sunPathRotation, 1D, 0D, 0D);
 
         if (fov == null) {
-            val mod = intervalStep - (intervalStep / 2.0);
-            GL11.glTranslated(camPos.x % mod, camPos.y % mod, camPos.z % mod);
+            val half = intervalStep / 2.0;
+            GL11.glTranslated(camPos.x % intervalStep - half, camPos.y % intervalStep - half, camPos.z % intervalStep - half);
         }
 
         // We clear this just to be sure...
