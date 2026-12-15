@@ -123,8 +123,7 @@ public abstract class ShaderState {
     private final Vector3d moonPosition = new Vector3d();
     private final Vector3d shadowLightPosition = new Vector3d();
 
-    // TODO: Wire fog state
-    private final boolean fogEnabled = false;
+    private boolean fogEnabled = true;
     private int fogMode = GL11.GL_EXP;
     private final Vector3d fogColor = new Vector3d();
     private final Vector3d skyColor = new Vector3d();
@@ -697,6 +696,13 @@ public abstract class ShaderState {
     public void updateSkyColor(double r, double g, double b) {
         skyColor.set(r, g, b);
         updateUniforms();
+    }
+
+    public void updateFogEnabled(boolean enabled) {
+        if (fogEnabled != enabled) {
+            fogEnabled = enabled;
+            updateUniforms();
+        }
     }
 
     public void updateFogMode(int mode) {
