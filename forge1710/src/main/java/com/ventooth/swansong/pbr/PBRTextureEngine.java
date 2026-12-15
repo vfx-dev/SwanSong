@@ -15,9 +15,7 @@ import com.ventooth.swansong.config.ShadersConfig;
 import com.ventooth.swansong.mixin.interfaces.PBRTextureHolder;
 import com.ventooth.swansong.mixin.interfaces.ShadersTextureAtlasSprite;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
-import com.ventooth.swansong.shader.ShaderSamplers;
 import com.ventooth.swansong.sufrace.PBRTexture2D;
-import com.ventooth.swansong.sufrace.Texture2D;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import lombok.AccessLevel;
@@ -28,7 +26,6 @@ import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -55,95 +52,21 @@ public final class PBRTextureEngine {
      */
     private static final int BASE_ATLAS_DEFAULT_COL = 0x00000000;
 
-    private static final int BASE_DEFAULT_COL = 0xFFFFFFFF;
     private static final int NORM_DEFAULT_COL = 0xFF7F7FFF;
     private static final int SPEC_DEFAULT_COL = 0x00000000;
 
-    private static boolean isInitialized = false;
     private static boolean isDefaultTexUnit = false;
-
-    private static Texture2D fallbackBaseTex;
-    private static Texture2D fallbackNormTex;
-    private static Texture2D fallbackSpecTex;
 
     private static int @Nullable [] intArray = null;
     private static @Nullable IntBuffer intBuffer = null;
 
     public static ResourceLocation currentlyLoadingAtlas = null;
 
-    public static void init() {
-        if (isInitialized) {
-            log.warn("Already initialized?");
-            return;
-        }
-
-        try {
-            isDefaultTexUnit = false;
-
-            assert fallbackBaseTex == null;
-            assert fallbackNormTex == null;
-            assert fallbackSpecTex == null;
-
-            GL13.glActiveTexture(baseTexUnit());
-            fallbackBaseTex = Texture2D.ofColoredPixel("pbr_fallback_base", BASE_DEFAULT_COL);
-            fallbackNormTex = Texture2D.ofColoredPixel("pbr_fallback_norm", NORM_DEFAULT_COL);
-            fallbackSpecTex = Texture2D.ofColoredPixel("pbr_fallback_spec", SPEC_DEFAULT_COL);
-
-            intArray = null;
-            intBuffer = null;
-        } catch (RuntimeException | Error e) {
-            log.fatal("Failed to initialize", e);
-            throw e;
-        } finally {
-            GL13.glActiveTexture(baseTexUnit());
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        }
-
-        isInitialized = true;
-        log.debug("Initialized");
-    }
-
-    public static void deinit() {
-        if (!isInitialized) {
-            log.warn("Already deinitialized?");
-            return;
-        }
-
-        try {
-            isDefaultTexUnit = false;
-
-            assert fallbackBaseTex != null;
-            assert fallbackNormTex != null;
-            assert fallbackSpecTex != null;
-
-            GL13.glActiveTexture(baseTexUnit());
-            fallbackBaseTex.deinit();
-            fallbackBaseTex = null;
-            fallbackNormTex.deinit();
-            fallbackNormTex = null;
-            fallbackSpecTex.deinit();
-            fallbackSpecTex = null;
-
-            intArray = null;
-            intBuffer = null;
-        } catch (RuntimeException | Error e) {
-            log.fatal("Failed to deinitialized", e);
-            throw e;
-        } finally {
-            GL13.glActiveTexture(baseTexUnit());
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-        }
-
-        isInitialized = false;
-        log.debug("Deinitialized");
-    }
-
     public static void isDefaultTexUnit(boolean toggle) {
         isDefaultTexUnit = toggle;
     }
 
     public static void bindPbrTex(@Nullable PBRTextureHolder pbrHolder) {
-        assert isInitialized : "Not Initialized";
         assert ArchaicShaderEngine.isInitialized() &&
                ArchaicShaderEngine.get()
                                   .graph()
@@ -176,20 +99,8 @@ public final class PBRTextureEngine {
             }
         }
 
-        GL13.glActiveTexture(normTexUnit());
-        if (norm != null) {
-            norm.bind();
-        } else {
-            fallbackNormTex.bind();
-        }
-        GL13.glActiveTexture(specTexUnit());
-        if (spec != null) {
-            spec.bind();
-        } else {
-            fallbackSpecTex.bind();
-        }
-
-        GL13.glActiveTexture(baseTexUnit());
+        ArchaicShaderEngine.get()
+                           .bindNormalsAndSpecular(norm, spec);
     }
 
     public static void logInitialLoad(PBRTextureHolder pbrHolder) {
@@ -515,18 +426,6 @@ public final class PBRTextureEngine {
         }
         val pbrPath = path.substring(0, path.length() - ".png".length()) + "_" + postfix + ".png";
         return new ResourceLocation(baseLoc.getResourceDomain(), pbrPath);
-    }
-
-    private static int baseTexUnit() {
-        return GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.texture();
-    }
-
-    private static int normTexUnit() {
-        return GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.normals();
-    }
-
-    private static int specTexUnit() {
-        return GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.specular();
     }
 
     private static int[] getIntArray(int size) {

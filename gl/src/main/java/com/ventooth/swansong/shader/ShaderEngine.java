@@ -92,6 +92,8 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
     // TODO: [CUSTOM_TEX] Do we bundle this with the custom textures?
     private Texture2D noiseTex;
+    private Texture2D defaultNormals;
+    private Texture2D defaultSpecular;
 
     private DrawBuffers buffers;
     private Set<CompositeTextureData> sampledTextures = EnumSet.noneOf(CompositeTextureData.class);
@@ -595,6 +597,12 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
                                                              BufferNameUtil.gbufferFormatNameFromEnum(noiseTex.internalFormat())));
         }
 
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        defaultNormals = Texture2D.ofColoredPixel("default_normals", 0xFF7F7FFF);
+        defaultSpecular = Texture2D.ofColoredPixel("default_specular", 0x00000000);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        host.invalidateTextureBindings();
+
         if (fixed.compiledUniforms != null) {
             fixed.compiledUniforms.reset();
         }
@@ -639,6 +647,12 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             noiseTex.deinit();
             noiseTex = null;
         }
+        if (defaultNormals != null) {
+            defaultNormals.deinit();
+            defaultNormals = null;
+            defaultSpecular.deinit();
+            defaultSpecular = null;
+        }
         deinitFramebuffers();
         compositeMesh.deinit();
         shaderStack.clear();
@@ -663,7 +677,17 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             GLDebugGroups.RENDER_DEFERRED.push();
             deferredPipeline.run();
             GLDebugGroups.RENDER_DEFERRED.pop();
+            bindNormalsAndSpecular(null, null);
+            host.invalidateTextureBindings();
         }
+    }
+
+    public void bindNormalsAndSpecular(@Nullable Texture2D normals, @Nullable Texture2D specular) {
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.normals());
+        (normals != null ? normals : defaultNormals).bind();
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.specular());
+        (specular != null ? specular : defaultSpecular).bind();
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.texture());
     }
 
     private void resizeFramebuffers(int width, int height, @Nullable Report report) {
@@ -810,6 +834,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
             host.invalidateTextureBindings();
         }
+
+        bindNormalsAndSpecular(null, null);
+        host.invalidateTextureBindings();
 
         state.updateCelestialAngle();
 

@@ -13,7 +13,6 @@ package com.ventooth.swansong.platform;
 import com.ventooth.swansong.api.SwanSongLifecycleEvent;
 import com.ventooth.swansong.config.ShadersConfig;
 import com.ventooth.swansong.mixin.interfaces.ShaderGameSettings;
-import com.ventooth.swansong.pbr.PBRTextureEngine;
 import com.ventooth.swansong.resources.pack.DimensionInfo;
 import com.ventooth.swansong.shader.HostRenderer;
 import com.ventooth.swansong.shader.Report;
@@ -151,12 +150,10 @@ public final class McHostRenderer implements HostRenderer {
 
     @Override
     public void onEngineInit() {
-        PBRTextureEngine.init();
     }
 
     @Override
     public void onEngineDeinit() {
-        PBRTextureEngine.deinit();
     }
 
     @Override
