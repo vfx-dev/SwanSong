@@ -427,7 +427,7 @@ public abstract class ShaderState {
     public void updateAtlasSize(int width, int height) {
         if (atlasSize.x != width || atlasSize.y != height) {
             atlasSize.set(width, height);
-            updateUniforms();
+            uniforms.updateAtlasSize();
         }
     }
 

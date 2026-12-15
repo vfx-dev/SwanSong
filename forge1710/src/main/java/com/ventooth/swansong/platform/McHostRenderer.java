@@ -157,6 +157,16 @@ public final class McHostRenderer implements HostRenderer {
     }
 
     @Override
+    public boolean normalMapping() {
+        return ShadersConfig.NormalMapping.value;
+    }
+
+    @Override
+    public boolean specularMapping() {
+        return ShadersConfig.SpecularMapping.value;
+    }
+
+    @Override
     public double handDepth() {
         return 0.125 * ShadersConfig.HandDepth.get();
     }

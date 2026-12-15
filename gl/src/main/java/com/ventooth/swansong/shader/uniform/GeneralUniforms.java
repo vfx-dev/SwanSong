@@ -28,12 +28,14 @@ import java.util.function.Supplier;
 public final class GeneralUniforms {
     private final ShaderState state;
     private final List<Uniform<?>> live;
+    private final Uniform<Vector2ic> atlasSize;
     private final List<Uniform<?>> general;
     private final UniformFunctionLookup.Single funcLookup;
     private boolean biomeConstantsRegistered;
 
     public GeneralUniforms(ShaderState state) {
         this.state = state;
+        atlasSize = new Uniform.Of<>("atlasSize", state::atlasSize, Uniform::set);
         //@formatter:off
         live = new GeneralUniformListBuilder()
             .addInt("fogMode", state::fogMode)
@@ -57,7 +59,7 @@ public final class GeneralUniforms {
             .addMat4("shadowModelView", state::shadowModelView)
             .addMat4("shadowModelViewInverse", state::shadowModelViewInverse)
             .addInt("renderStage", state::renderStage)
-            .addVec2i("atlasSize", state::atlasSize)
+            .add(atlasSize)
             .build();
 
         general = new GeneralUniformListBuilder(live)
@@ -172,6 +174,10 @@ public final class GeneralUniforms {
         live.forEach(Uniform::update);
     }
 
+    public void updateAtlasSize() {
+        atlasSize.update();
+    }
+
     public UniformFunctionLookup funcLookup() {
         if (!biomeConstantsRegistered) {
             state.biomeConstants().forEach(funcLookup::constant);
@@ -216,6 +222,11 @@ public final class GeneralUniforms {
 
         GeneralUniformListBuilder addInt(String name, Uniform.IntSupplier getter) {
             uniforms.add(new Uniform.OfInt(name, getter, Uniform::set));
+            return this;
+        }
+
+        GeneralUniformListBuilder add(Uniform<?> uniform) {
+            uniforms.add(uniform);
             return this;
         }
 

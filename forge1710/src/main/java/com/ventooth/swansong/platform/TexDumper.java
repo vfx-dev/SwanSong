@@ -75,12 +75,13 @@ public final class TexDumper {
         if (!(tex instanceof PBRTextureHolder texIDHolder)) {
             return;
         }
-        if (!texIDHolder.swan$isValid()) {
+        if (!texIDHolder.swan$pbr()
+                        .isValid()) {
             return;
         }
 
-        //noinspection deprecation
-        val multiTex = texIDHolder.swan$pbrTex();
+        val multiTex = texIDHolder.swan$pbr()
+                                  .maps();
         if (multiTex == null) {
             return;
         }

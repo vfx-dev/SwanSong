@@ -15,16 +15,15 @@ import com.ventooth.swansong.config.ShadersConfig;
 import com.ventooth.swansong.mixin.interfaces.PBRTextureHolder;
 import com.ventooth.swansong.mixin.interfaces.ShadersTextureAtlasSprite;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
+import com.ventooth.swansong.sufrace.PBRLoader;
 import com.ventooth.swansong.sufrace.PBRTexture2D;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.val;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.Minecraft;
@@ -34,11 +33,7 @@ import net.minecraft.client.renderer.texture.TextureUtil;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.util.ResourceLocation;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.IntBuffer;
 import java.util.Arrays;
 import java.util.List;
 
@@ -57,9 +52,6 @@ public final class PBRTextureEngine {
 
     private static boolean isDefaultTexUnit = false;
 
-    private static int @Nullable [] intArray = null;
-    private static @Nullable IntBuffer intBuffer = null;
-
     public static ResourceLocation currentlyLoadingAtlas = null;
 
     public static void isDefaultTexUnit(boolean toggle) {
@@ -77,34 +69,8 @@ public final class PBRTextureEngine {
             return;
         }
 
-        final PBRTexture2D norm;
-        final PBRTexture2D spec;
-
-        // Null or invalid texture will just use fallbacks
-        if (pbrHolder == null || !pbrHolder.swan$isValid()) {
-            norm = null;
-            spec = null;
-        } else {
-            // Will will also support *partial* fallbacks
-            val pbrTex = getPbrTexOrInit(pbrHolder);
-            norm = pbrTex.norm();
-            spec = pbrTex.spec();
-
-            val state = ArchaicShaderEngine.get()
-                                           .state();
-            if (pbrHolder.swan$isAtlas()) {
-                state.updateAtlasSize(pbrHolder.swan$width(), pbrHolder.swan$height());
-            } else {
-                state.updateAtlasSize(0, 0);
-            }
-        }
-
         ArchaicShaderEngine.get()
-                           .bindNormalsAndSpecular(norm, spec);
-    }
-
-    public static void logInitialLoad(PBRTextureHolder pbrHolder) {
-        log.debug("Initial load: {}", pbrHolder.swan$baseToString());
+                           .bindPbr(pbrHolder == null ? null : pbrHolder.swan$pbr());
     }
 
     public static void initAtlas(PBRTextureHolder pbrHolder, int mipLevels, float anisotropy) {
@@ -123,31 +89,30 @@ public final class PBRTextureEngine {
         // Avoid state pollution
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
 
-        val baseLoc = pbrHolder.swan$base();
-        val pbrTex = new PBRTexture2D.Bundle(baseLoc.toString(), norm, spec);
-        pbrHolder.swan$pbrTex(pbrTex);
-        log.debug("Initialized PBR for atlas: {}", baseLoc);
+        val pbr = pbrHolder.swan$pbr();
+        pbr.maps(new PBRTexture2D.Bundle(pbr.base(), norm, spec));
+        log.debug("Initialized PBR for atlas: {}", pbr.base());
     }
 
     private static @Nullable PBRTexture2D createAtlasTex(PBRTextureHolder pbrHolder,
                                                          int mipLevels,
                                                          float anisotropy,
                                                          char postfix) {
-        val baseLoc = pbrHolder.swan$base();
-        final ResourceLocation pbrLoc;
+        val pbr = pbrHolder.swan$pbr();
+        final String pbrLoc;
         try {
-            pbrLoc = getPbrLoc(baseLoc, postfix);
+            pbrLoc = PBRLoader.mapLocation(pbr.base(), postfix);
         } catch (Exception e) {
             log.warn("Failed to decode atlas loc??: ", e);
             return null;
         }
 
-        val width = pbrHolder.swan$width();
-        val height = pbrHolder.swan$height();
+        val width = pbr.width();
+        val height = pbr.height();
         val glName = GL11.glGenTextures();
         TextureUtil.allocateTextureImpl(glName, mipLevels, width, height, anisotropy);
 
-        return PBRTexture2D.ofWrapped(pbrLoc.toString(), width, height, glName);
+        return PBRTexture2D.ofWrapped(pbrLoc, width, height, glName);
     }
 
     //FalseTweaks mixin lands in here. Double check before modifying!
@@ -155,7 +120,8 @@ public final class PBRTextureEngine {
                                              int baseGlName,
                                              ObjectList<TextureAtlasSprite> baseSprites,
                                              int mipmapLevels) {
-        val pbrTex = pbrHolder.swan$pbrTex();
+        val pbrTex = pbrHolder.swan$pbr()
+                              .maps();
         val norm = pbrTex.norm();
         val spec = pbrTex.spec();
 
@@ -188,8 +154,10 @@ public final class PBRTextureEngine {
             }
         }
 
-        val width = pbrHolder.swan$width();
-        val height = pbrHolder.swan$height();
+        val width = pbrHolder.swan$pbr()
+                             .width();
+        val height = pbrHolder.swan$pbr()
+                              .height();
 
         // Always upload even if no sprites are present, because the default color still gets set!
         if (normGlName != 0) {
@@ -201,7 +169,8 @@ public final class PBRTextureEngine {
             uploadAtlasSpriteLayer(specGlName, specSprites, width, height, mipmapLevels, SPEC_DEFAULT_COL);
         }
 
-        log.debug("Uploading: {} sprites to: {}", baseSprites.size(), pbrHolder.swan$base());
+        log.debug("Uploading: {} sprites to: {}", baseSprites.size(), pbrHolder.swan$pbr()
+                                                                                .base());
         uploadAtlasSpriteLayer(baseGlName, baseSprites, width, height, mipmapLevels, BASE_ATLAS_DEFAULT_COL);
         // Last bound texture will the be base atlas, so the correct state will be preserved
     }
@@ -209,7 +178,8 @@ public final class PBRTextureEngine {
     //FalseTweaks mixin lands in here. Double check before modifying!
     public static void updateAnimations(TextureMap map, List<TextureAtlasSprite> listAnimatedSprites, boolean updateNorm, boolean updateSpec) {
         val holder = (PBRTextureHolder) map;
-        if (!holder.swan$isValid()) {
+        if (!holder.swan$pbr()
+                   .isValid()) {
             return;
         }
 
@@ -219,7 +189,8 @@ public final class PBRTextureEngine {
             return;
         }
 
-        val pbrTex = holder.swan$pbrTex();
+        val pbrTex = holder.swan$pbr()
+                           .maps();
         if (pbrTex == null) {
             return;
         }
@@ -304,145 +275,6 @@ public final class PBRTextureEngine {
             }
         }
         TextureUtil.uploadTextureMipmap(buf, width, height, 0, 0, false, false);
-    }
-
-    public static void deinitPbrTex(PBRTexture2D.Bundle pbrTex, String reason) {
-        val norm = pbrTex.norm();
-        final String normLoc;
-        if (norm == null) {
-            normLoc = null;
-        } else {
-            norm.deinit();
-            normLoc = norm.loc();
-        }
-
-        val spec = pbrTex.spec();
-        final String specLoc;
-        if (spec == null) {
-            specLoc = null;
-        } else {
-            spec.deinit();
-            specLoc = spec.loc();
-        }
-
-        log.debug("Deinit PBR {}: {}, (norm={}, spec={})", reason, pbrTex.base(), normLoc, specLoc);
-    }
-
-    private static PBRTexture2D.Bundle getPbrTexOrInit(PBRTextureHolder pbrHolder) {
-        var pbrTex = pbrHolder.swan$pbrTex();
-        if (pbrTex != null) {
-            return pbrTex;
-        }
-
-        val norm = ShadersConfig.NormalMapping.value ? loadPbrTex(pbrHolder, 'n') : null;
-        val spec = ShadersConfig.SpecularMapping.value ? loadPbrTex(pbrHolder, 's') : null;
-        // Avoid state pollution
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
-
-        pbrTex = new PBRTexture2D.Bundle(pbrHolder.swan$base()
-                                                 .toString(), norm, spec);
-        pbrHolder.swan$pbrTex(pbrTex);
-        log.debug("Initialized PBR Tex for: ({})->[norm={},spec={}]", pbrTex.base(), norm != null, spec != null);
-
-        return pbrTex;
-    }
-
-    private static @Nullable PBRTexture2D loadPbrTex(PBRTextureHolder pbrHolder, char postfix) {
-        val baseLoc = pbrHolder.swan$base();
-        final ResourceLocation pbrLoc;
-        try {
-            pbrLoc = getPbrLoc(baseLoc, postfix);
-        } catch (Exception e) {
-            log.warn("Failed to load PBR texture: ", e);
-            return null;
-        }
-
-        final InputStream is;
-        try {
-            is = Minecraft.getMinecraft()
-                          .getResourceManager()
-                          .getResource(pbrLoc)
-                          .getInputStream();
-        } catch (Exception e) {
-            log.debug("PBR Texture not found: {}", pbrLoc);
-            return null;
-        }
-
-        final BufferedImage img;
-        try {
-            img = ImageIO.read(is);
-        } catch (Exception e) {
-            log.warn("Failed to decode image: " + pbrLoc, e);
-            return null;
-        } finally {
-            IOUtils.closeQuietly(is);
-        }
-
-        val width = pbrHolder.swan$width();
-        val height = pbrHolder.swan$height();
-        val pbrWidth = img.getWidth();
-        val pbrHeight = img.getHeight();
-
-        if (width != pbrWidth || height != pbrHeight) {
-            log.warn("Size mismatch between ({})->[{}x{}] and ({})->[{}x{}]",
-                     baseLoc,
-                     width,
-                     height,
-                     pbrLoc,
-                     pbrWidth,
-                     pbrHeight);
-            return null;
-        }
-
-        try {
-            val size = width * height;
-            val pixels = getIntArray(size);
-            img.getRGB(0, 0, width, height, pixels, 0, width);
-
-            val buf = getIntBuffer(size);
-            buf.put(pixels, 0, size);
-            buf.flip();
-
-            val meta = pbrHolder.swan$meta();
-            val clamp = meta.clamp();
-            val blur = meta.blur();
-
-            val tex = PBRTexture2D.ofIntBuffer(pbrLoc.toString(), width, height, clamp, blur, buf);
-            log.debug("Loaded PBR Texture: {}", pbrLoc);
-            return tex;
-        } catch (Exception e) {
-            intArray = null;
-            intBuffer = null;
-
-            log.error("Unexpected error trying to load: " + pbrLoc, e);
-            return null;
-        }
-    }
-
-    private static ResourceLocation getPbrLoc(ResourceLocation baseLoc, char postfix) throws IllegalArgumentException {
-        val path = baseLoc.getResourcePath();
-        if (!path.endsWith(".png")) {
-            throw new IllegalArgumentException("Texture location does not end with '.png': " + baseLoc);
-        }
-        val pbrPath = path.substring(0, path.length() - ".png".length()) + "_" + postfix + ".png";
-        return new ResourceLocation(baseLoc.getResourceDomain(), pbrPath);
-    }
-
-    private static int[] getIntArray(int size) {
-        if (intArray == null || intArray.length < size) {
-            intArray = new int[size];
-            log.debug("Expanded int array to: {}", size);
-        }
-        return intArray;
-    }
-
-    private static IntBuffer getIntBuffer(int size) {
-        if (intBuffer == null || intBuffer.capacity() < size) {
-            intBuffer = BufferUtils.createIntBuffer(size);
-            log.debug("Expanded int buffer to: {}", size);
-        }
-        intBuffer.clear();
-        return intBuffer;
     }
 
     public static IResource getResource(ResourceLocation loc) throws IOException {

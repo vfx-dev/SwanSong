@@ -31,6 +31,8 @@ import com.ventooth.swansong.sufrace.CustomTexture2D;
 import com.ventooth.swansong.sufrace.CustomTexture;
 import com.ventooth.swansong.sufrace.Framebuffer;
 import com.ventooth.swansong.sufrace.HFNoiseTexture2D;
+import com.ventooth.swansong.sufrace.PBRLoader;
+import com.ventooth.swansong.sufrace.PBRTextureState;
 import com.ventooth.swansong.sufrace.Texture2D;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
@@ -94,6 +96,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     private Texture2D noiseTex;
     private Texture2D defaultNormals;
     private Texture2D defaultSpecular;
+    private final PBRLoader pbrLoader;
 
     private DrawBuffers buffers;
     private Set<CompositeTextureData> sampledTextures = EnumSet.noneOf(CompositeTextureData.class);
@@ -127,12 +130,17 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     protected ShaderEngine(STATE state, HostRenderer host, ShadowPassRenderer shadowPass, StateGraph.Order stageOrder) {
         this.state = state;
         this.host = host;
+        this.pbrLoader = new PBRLoader(host);
         this.shadowPass = shadowPass;
         this.graph = new StateGraph(this, stageOrder);
     }
 
     public STATE state() {
         return state;
+    }
+
+    public PBRLoader pbr() {
+        return pbrLoader;
     }
 
     public HostRenderer host() {
@@ -680,6 +688,25 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             bindNormalsAndSpecular(null, null);
             host.invalidateTextureBindings();
         }
+    }
+
+    public void bindPbr(@Nullable PBRTextureState tex) {
+        if (tex == null || !tex.isValid()) {
+            bindNormalsAndSpecular(null, null);
+            return;
+        }
+        var maps = tex.maps();
+        if (maps == null) {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.normals());
+            maps = pbrLoader.load(tex);
+            tex.maps(maps);
+        }
+        if (tex.atlas()) {
+            state.updateAtlasSize(tex.width(), tex.height());
+        } else {
+            state.updateAtlasSize(0, 0);
+        }
+        bindNormalsAndSpecular(maps.norm(), maps.spec());
     }
 
     public void bindNormalsAndSpecular(@Nullable Texture2D normals, @Nullable Texture2D specular) {
