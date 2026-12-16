@@ -1,4 +1,4 @@
-package com.ventooth.swansong.sufrace;
+package com.ventooth.swansong.surface;
 
 import com.ventooth.swansong.Share;
 import com.ventooth.swansong.gl.GLTexture;

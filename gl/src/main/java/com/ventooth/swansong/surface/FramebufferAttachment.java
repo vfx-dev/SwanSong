@@ -8,7 +8,7 @@
  * or in the LICENSES directory which is distributed along with the software.
  */
 
-package com.ventooth.swansong.sufrace;
+package com.ventooth.swansong.surface;
 
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL30;

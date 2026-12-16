@@ -9,7 +9,7 @@
  */
 package com.ventooth.swansong.mixin.interfaces;
 
-import com.ventooth.swansong.sufrace.PBRTextureState;
+import com.ventooth.swansong.surface.PBRTextureState;
 
 import net.minecraft.util.ResourceLocation;
 

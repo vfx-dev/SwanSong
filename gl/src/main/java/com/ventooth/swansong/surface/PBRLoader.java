@@ -7,7 +7,7 @@
  * 3.0. The full text of this license can be found in https://opensource.org/licenses/OSL-3.0
  * or in the LICENSES directory which is distributed along with the software.
  */
-package com.ventooth.swansong.sufrace;
+package com.ventooth.swansong.surface;
 
 import com.ventooth.swansong.Share;
 import com.ventooth.swansong.gl.GLTexture;

@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.ventooth.swansong.forge1122.PBRAnimation;
 import com.ventooth.swansong.forge1122.PBRHolder;
 import com.ventooth.swansong.forge1122.SwanSongForge;
-import com.ventooth.swansong.sufrace.PBRLoader;
+import com.ventooth.swansong.surface.PBRLoader;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;

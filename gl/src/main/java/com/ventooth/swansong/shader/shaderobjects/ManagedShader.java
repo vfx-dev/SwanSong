@@ -16,7 +16,7 @@ import com.ventooth.swansong.gl.GLProgram;
 import com.ventooth.swansong.shader.ShaderId;
 import com.ventooth.swansong.shader.compile.CompiledProgram;
 import com.ventooth.swansong.shader.uniform.Uniform;
-import com.ventooth.swansong.sufrace.Framebuffer;
+import com.ventooth.swansong.surface.Framebuffer;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;

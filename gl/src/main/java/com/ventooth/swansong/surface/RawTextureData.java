@@ -1,4 +1,4 @@
-package com.ventooth.swansong.sufrace;
+package com.ventooth.swansong.surface;
 
 import com.ventooth.swansong.shader.BufferNameUtil;
 import org.lwjgl.opengl.GL11;

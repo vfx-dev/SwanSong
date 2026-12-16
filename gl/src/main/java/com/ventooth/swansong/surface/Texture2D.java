@@ -8,7 +8,7 @@
  * or in the LICENSES directory which is distributed along with the software.
  */
 
-package com.ventooth.swansong.sufrace;
+package com.ventooth.swansong.surface;
 
 import com.ventooth.swansong.debug.GLObjectLabel;
 import com.ventooth.swansong.gl.GLTexture;

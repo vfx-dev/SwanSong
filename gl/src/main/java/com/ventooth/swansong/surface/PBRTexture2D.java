@@ -8,7 +8,7 @@
  * or in the LICENSES directory which is distributed along with the software.
  */
 
-package com.ventooth.swansong.sufrace;
+package com.ventooth.swansong.surface;
 
 import com.ventooth.swansong.gl.GLTexture;
 import lombok.Getter;
@@ -20,7 +20,6 @@ import org.lwjgl.opengl.GL12;
 
 
 import java.nio.IntBuffer;
-import java.util.Objects;
 
 @Getter
 @Accessors(fluent = true,

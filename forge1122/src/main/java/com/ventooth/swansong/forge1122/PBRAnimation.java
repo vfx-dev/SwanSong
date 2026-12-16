@@ -1,8 +1,8 @@
 package com.ventooth.swansong.forge1122;
 
 import com.ventooth.swansong.forge1122.mixin.TextureAtlasSpriteAccessor;
-import com.ventooth.swansong.sufrace.PBRLoader;
-import com.ventooth.swansong.sufrace.PBRTextureState;
+import com.ventooth.swansong.surface.PBRLoader;
+import com.ventooth.swansong.surface.PBRTextureState;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 

@@ -1,7 +1,7 @@
 package com.ventooth.swansong.forge1122.mixin;
 
 import com.ventooth.swansong.forge1122.PBRHolder;
-import com.ventooth.swansong.sufrace.PBRTextureState;
+import com.ventooth.swansong.surface.PBRTextureState;
 
 import net.minecraft.client.renderer.texture.AbstractTexture;
 

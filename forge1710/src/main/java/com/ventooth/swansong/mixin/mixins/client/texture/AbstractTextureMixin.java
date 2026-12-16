@@ -10,7 +10,7 @@
 package com.ventooth.swansong.mixin.mixins.client.texture;
 
 import com.ventooth.swansong.mixin.interfaces.PBRTextureHolder;
-import com.ventooth.swansong.sufrace.PBRTextureState;
+import com.ventooth.swansong.surface.PBRTextureState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
