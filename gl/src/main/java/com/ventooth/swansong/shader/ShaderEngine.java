@@ -942,17 +942,14 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     }
 
     public void genMipmaps(ObjectList<Texture2D> mipInputs) {
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-        {
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-
-            for (val mipInput : mipInputs) {
-                mipInput.bind();
-                GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-                DebugMarker.TEXTURE_MIP_GEN.insert(mipInput.name());
-            }
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        for (val mipInput : mipInputs) {
+            mipInput.bind();
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+            DebugMarker.TEXTURE_MIP_GEN.insert(mipInput.name());
         }
-        GL11.glPopAttrib();
+        host.invalidateTextureBindings();
     }
 
     public void genMipmap(@Nullable Texture2D tex) {
@@ -960,14 +957,11 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             return;
         }
 
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         tex.bind();
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
         GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-
-        GL11.glPopAttrib();
-
+        host.invalidateTextureBindings();
     }
 
     public void blitColors(Int2ObjectMap<Texture2D> src, Int2ObjectMap<Texture2D> dst) {

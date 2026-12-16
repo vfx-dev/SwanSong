@@ -76,6 +76,7 @@ public class Texture2D {
                               GL11.GL_FLOAT,
                               (ByteBuffer) null);
         } else {
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
             GL11.glTexImage2D(GL11.GL_TEXTURE_2D,
                               0,
                               internalFormat,
