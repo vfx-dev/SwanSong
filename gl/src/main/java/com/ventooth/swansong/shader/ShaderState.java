@@ -147,6 +147,9 @@ public abstract class ShaderState {
     private double centerDepthSmooth = 0;
 
     private boolean useOldBlockLight = true;
+    private ShaderLoaderOutParams.Quality clouds;
+    private boolean sun = true;
+    private boolean moon = true;
 
     private int blockEntityId = 0;
     private int entityId = 0;
@@ -167,9 +170,24 @@ public abstract class ShaderState {
         } else {
             useOldBlockLight = params.oldLighting;
         }
+        clouds = params.clouds;
+        sun = params.sun == null || params.sun;
+        moon = params.moon == null || params.moon;
     }
 
     // region Getters
+    public ShaderLoaderOutParams.Quality clouds() {
+        return clouds;
+    }
+
+    public boolean sun() {
+        return sun;
+    }
+
+    public boolean moon() {
+        return moon;
+    }
+
     public double sunAngle() {
         return sunAngle;
     }
