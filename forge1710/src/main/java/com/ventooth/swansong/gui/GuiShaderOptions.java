@@ -16,6 +16,7 @@ import com.ventooth.swansong.shader.config.ConfigEntry;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectLists;
 import lombok.val;
+import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.Minecraft;
@@ -307,7 +308,14 @@ public final class GuiShaderOptions extends GuiScreen {
         @Override
         public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
             if (super.mousePressed(mc, mouseX, mouseY)) {
-                switchable.nextValue();
+                if (Mouse.getEventButton() == 0) { // LMB
+                    switchable.nextValue();
+                } else if (Mouse.getEventButton() == 1) { // RMB
+                    switchable.prevValue();
+                } else if (Mouse.getEventButton() == 2) { // Middle Click
+                    switchable.resetToDefault();
+                }
+
                 displayString = coloredStr();
                 return true;
             } else {
