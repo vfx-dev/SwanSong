@@ -44,6 +44,7 @@ public record ShaderProperties(Screen screen,
                                Object2ObjectMap<String, String> alphaTest,
                                Object2ObjectMap<String, String> texture,
                                Object2ObjectMap<String, String> everything) {
+    public static final int DEFAULT_COLUMNS_SIZE = 2;
 
     public static @NotNull ShaderProperties parse(byte[] code) {
         val properties = new OrderedProperties();
@@ -54,19 +55,36 @@ public record ShaderProperties(Screen screen,
         }
         ObjectSet<String> sliders = ObjectSets.emptySet();
         ObjectList<String> screenMainPage = null;
-        val screenSubPages = new Object2ObjectLinkedOpenHashMap<String, @NotNull ObjectList<String>>();
+        val screenSubPages = new Object2ObjectLinkedOpenHashMap<String, Screen.SubScreen>();
         val profiles = new Object2ObjectLinkedOpenHashMap<String, @NotNull String>();
         val expressions = new ObjectArrayList<@NotNull String>();
         val shaderVars = new ObjectArrayList<@NotNull ShaderVar>();
         val alphaTest = new Object2ObjectLinkedOpenHashMap<String, @NotNull String>();
         val texture = new Object2ObjectLinkedOpenHashMap<String, @NotNull String>();
         val everything = new Object2ObjectLinkedOpenHashMap<String, @NotNull String>();
+        var columnSize = DEFAULT_COLUMNS_SIZE;
         for (val prop : properties) {
             val name = prop.getKey();
             val value = prop.getValue();
             everything.put(name, value);
+            if ("screen.columns".equals(name)) {
+                columnSize = Integer.parseInt(value);
+                continue;
+            }
             if (name.startsWith("screen.")) {
-                screenSubPages.put(name.substring("screen.".length()), parseScreenPage(value));
+                var subColumnSize = DEFAULT_COLUMNS_SIZE;
+
+                ObjectList<String> entries;
+                val columnsStartIndex = name.indexOf(".columns");
+                if (columnsStartIndex != -1) {
+                    entries = new ObjectArrayList<>();
+                    subColumnSize = Integer.parseInt(value);
+                } else {
+                    entries = parseScreenPage(value);
+                }
+
+                val nameStartIndex = "screen.".length();
+                screenSubPages.put(name.substring(nameStartIndex, columnsStartIndex == -1 ? name.length() : columnsStartIndex), new Screen.SubScreen(entries, subColumnSize));
                 continue;
             }
             if ("screen".equals(name)) {
@@ -109,7 +127,7 @@ public record ShaderProperties(Screen screen,
                 continue;
             }
         }
-        return new ShaderProperties(new Screen(sliders, screenMainPage, screenSubPages),
+        return new ShaderProperties(new Screen(sliders, screenMainPage, screenSubPages, columnSize),
                                     profiles,
                                     expressions,
                                     shaderVars,
