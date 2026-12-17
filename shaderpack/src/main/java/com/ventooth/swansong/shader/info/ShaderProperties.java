@@ -80,16 +80,12 @@ public record ShaderProperties(Screen screen,
                         existingPage = screenSubPages.get(screenName);
                     }
 
+                    ObjectList<String> entries = existingPage != null ? existingPage.entries() : null;
                     var subColumnSize = existingPage != null ? existingPage.columnSize() : DEFAULT_COLUMNS_SIZE;
                     if (columnsStartIndex != -1) {
                         subColumnSize = Math.max(1, Integer.parseInt(value));
-                    }
-
-                    ObjectList<String> entries;
-                    if (existingPage != null) {
-                        entries = existingPage.entries(); // Already been added, just changing columns size
                     } else {
-                        entries = parseScreenPage(value); // New entry, parse it
+                        entries = parseScreenPage(value);
                     }
 
                     screenSubPages.put(screenName, new Screen.SubScreen(entries, subColumnSize));
