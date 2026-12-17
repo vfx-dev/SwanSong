@@ -34,6 +34,7 @@ import com.ventooth.swansong.surface.HFNoiseTexture2D;
 import com.ventooth.swansong.surface.PBRLoader;
 import com.ventooth.swansong.surface.PBRTextureState;
 import com.ventooth.swansong.surface.Texture2D;
+import com.ventooth.swansong.todo.tess.DanglingWiresTess;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.AbstractObjectList;
@@ -166,6 +167,13 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         return GBufferKey.BUILTIN;
     }
 
+    /**
+     * {@return the vertex attribute locations bound when compiling programs}
+     */
+    protected List<DanglingWiresTess.AttribMapping> vertexAttribs() {
+        return DanglingWiresTess.attribs;
+    }
+
     public Logger log() {
         return log;
     }
@@ -192,6 +200,14 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
     public boolean isInitializedImpl() {
         return fixed != null;
+    }
+
+    public boolean hasProgram(GBufferKey key) {
+        if (fixed == null) {
+            return false;
+        }
+        val program = fixed.manager.get(key);
+        return program != null && !program.isFallback();
     }
 
     public boolean shadowPassExists() {

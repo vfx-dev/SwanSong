@@ -14,6 +14,7 @@ import com.ventooth.swansong.gl.LwjglCompat;
 import com.ventooth.swansong.util.MathUtils;
 import com.ventooth.swansong.shader.loader.ShaderLoaderOutParams;
 import com.ventooth.swansong.shader.uniform.GeneralUniforms;
+import com.ventooth.swansong.shader.uniform.Uniform;
 import it.unimi.dsi.fastutil.ints.AbstractIntList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import lombok.val;
@@ -34,6 +35,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.nio.DoubleBuffer;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
@@ -812,7 +814,14 @@ public abstract class ShaderState {
         return Map.copyOf(constants);
     }
 
-    private void updateUniforms() {
+    /**
+     * {@return uniforms the platform adds, updated with the engine's own live uniforms}
+     */
+    public List<Uniform<?>> extraUniforms() {
+        return List.of();
+    }
+
+    protected void updateUniforms() {
         uniforms.updateLive();
     }
 }

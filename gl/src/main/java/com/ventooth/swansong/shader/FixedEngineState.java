@@ -26,7 +26,6 @@ import com.ventooth.swansong.shader.loader.config.PackLocalizer;
 import com.ventooth.swansong.shader.mappings.BlockIDRemapper;
 import com.ventooth.swansong.shader.texbuf.BufferConfig;
 import com.ventooth.swansong.shader.uniform.CompiledUniforms;
-import com.ventooth.swansong.todo.tess.DanglingWiresTess;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
@@ -159,11 +158,11 @@ class FixedEngineState {
 
         val fallbackPools = new ArrayList<Supplier<IShaderPool>>(loaders.size());
         for (val loader : loaders) {
-            fallbackPools.add(() -> ShaderCompiler.lazyCompile(loader, DanglingWiresTess.attribs));
+            fallbackPools.add(() -> ShaderCompiler.lazyCompile(loader, engine.vertexAttribs()));
         }
 
         try (val shaderPool = new MultiShaderPool(ShaderCompiler.compile(mainLoader,
-                                                                        DanglingWiresTess.attribs,
+                                                                        engine.vertexAttribs(),
                                                                         report), fallbackPools, report)) {
             b.manager = ShaderBinding.init(shaderPool,
                                            dimension,

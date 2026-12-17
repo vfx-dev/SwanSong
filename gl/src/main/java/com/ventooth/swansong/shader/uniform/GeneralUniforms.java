@@ -60,6 +60,7 @@ public final class GeneralUniforms {
             .addMat4("shadowModelViewInverse", state::shadowModelViewInverse)
             .addInt("renderStage", state::renderStage)
             .add(atlasSize)
+            .addAll(state.extraUniforms())
             .build();
 
         general = new GeneralUniformListBuilder(live)
@@ -213,6 +214,11 @@ public final class GeneralUniforms {
 
         List<Uniform<?>> build() {
             return Collections.unmodifiableList(uniforms);
+        }
+
+        GeneralUniformListBuilder addAll(List<Uniform<?>> uniforms) {
+            this.uniforms.addAll(uniforms);
+            return this;
         }
 
         GeneralUniformListBuilder addBool(String name, Uniform.BooleanSupplier getter) {
