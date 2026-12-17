@@ -21,6 +21,5 @@ public record Screen(@NotNull ObjectSet<String> sliders,
                      @NotNull Object2ObjectMap<String, SubScreen> subPages,
                      int columnSize) {
     public record SubScreen(ObjectList<String> entries, int columnSize) {
-
     }
 }

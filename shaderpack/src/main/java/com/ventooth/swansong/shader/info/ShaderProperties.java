@@ -67,24 +67,29 @@ public record ShaderProperties(Screen screen,
             val name = prop.getKey();
             val value = prop.getValue();
             everything.put(name, value);
-            if ("screen.columns".equals(name)) {
-                columnSize = Integer.parseInt(value);
-                continue;
-            }
             if (name.startsWith("screen.")) {
-                var subColumnSize = DEFAULT_COLUMNS_SIZE;
-
-                ObjectList<String> entries;
-                val columnsStartIndex = name.indexOf(".columns");
-                if (columnsStartIndex != -1) {
-                    entries = new ObjectArrayList<>();
-                    subColumnSize = Integer.parseInt(value);
+                if (name.equals("screen.columns")) {
+                    columnSize = Integer.parseInt(value);
                 } else {
-                    entries = parseScreenPage(value);
+                    var subColumnSize = DEFAULT_COLUMNS_SIZE;
+
+                    val columnsStartIndex = name.indexOf(".columns");
+                    if (columnsStartIndex != -1) {
+                        subColumnSize = Math.max(1, Integer.parseInt(value));
+                    }
+
+                    ObjectList<String> entries;
+                    val nameStartIndex = "screen.".length();
+                    val screenName = name.substring(nameStartIndex, columnsStartIndex == -1 ? name.length() : columnsStartIndex);
+                    if (screenSubPages.containsKey(screenName)) {
+                        entries = screenSubPages.get(screenName).entries(); // Already been added, just changing columns size
+                    } else {
+                        entries = parseScreenPage(value); // New entry, parse it
+                    }
+
+                    screenSubPages.put(screenName, new Screen.SubScreen(entries, subColumnSize));
                 }
 
-                val nameStartIndex = "screen.".length();
-                screenSubPages.put(name.substring(nameStartIndex, columnsStartIndex == -1 ? name.length() : columnsStartIndex), new Screen.SubScreen(entries, subColumnSize));
                 continue;
             }
             if ("screen".equals(name)) {
