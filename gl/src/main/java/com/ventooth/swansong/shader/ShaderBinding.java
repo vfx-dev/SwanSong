@@ -10,11 +10,9 @@
 
 package com.ventooth.swansong.shader;
 
-import com.ventooth.swansong.resources.ShaderPackManager;
-import com.ventooth.swansong.shader.uniform.GeneralUniforms;
-import com.ventooth.swansong.shader.uniform.Uniform;
 import com.ventooth.swansong.EnvInfo;
 import com.ventooth.swansong.debug.DebugMarker;
+import com.ventooth.swansong.resources.ShaderPackManager;
 import com.ventooth.swansong.resources.pack.DimensionInfo;
 import com.ventooth.swansong.resources.pack.InternalShaderPack;
 import com.ventooth.swansong.shader.compile.IShaderPool;
@@ -26,13 +24,16 @@ import com.ventooth.swansong.shader.shaderobjects.CompositeShader;
 import com.ventooth.swansong.shader.shaderobjects.GBufferShader;
 import com.ventooth.swansong.shader.shaderobjects.ManagedShader;
 import com.ventooth.swansong.shader.shaderobjects.ShadowShader;
+import com.ventooth.swansong.shader.uniform.GeneralUniforms;
+import com.ventooth.swansong.shader.uniform.Uniform;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectLists;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Cleanup;
-import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -40,46 +41,58 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+@NoArgsConstructor
 @Builder(builderClassName = "Builder",
          access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class ShaderBinding {
-    @Getter
-    private ManagedShader current;
+    private @Nullable ManagedShader current = null;
 
-    public final ObjectList<GBufferShader> gBufferList;
-    public final ObjectList<ManagedShader> loadedShaders;
+    private @Nullable ObjectList<GBufferShader> gBufferList = null;
+    private @Nullable ObjectList<ManagedShader> loadedShaders = null;
 
-    public final GBufferShader basic;
-    public final GBufferShader skybasic;
+    private @Nullable GBufferShader basic = null;
+    private @Nullable GBufferShader skybasic = null;
 
-    public final GBufferShader textured;
-    public final GBufferShader armor_glint;
-    public final GBufferShader spidereyes;
-    public final GBufferShader beaconbeam;
-    public final GBufferShader clouds;
-    public final GBufferShader skytextured;
+    private @Nullable GBufferShader textured = null;
+    private @Nullable GBufferShader armor_glint = null;
+    private @Nullable GBufferShader spidereyes = null;
+    private @Nullable GBufferShader beaconbeam = null;
+    private @Nullable GBufferShader clouds = null;
+    private @Nullable GBufferShader skytextured = null;
 
-    public final GBufferShader textured_lit;
-    public final GBufferShader entities;
-    public final GBufferShader weather;
-    public final GBufferShader hand;
-    public final GBufferShader hand_water;
+    private @Nullable GBufferShader textured_lit = null;
+    private @Nullable GBufferShader entities = null;
+    private @Nullable GBufferShader weather = null;
+    private @Nullable GBufferShader hand = null;
+    private @Nullable GBufferShader hand_water = null;
 
-    public final GBufferShader terrain;
-    public final GBufferShader water;
-    public final GBufferShader block;
+    private @Nullable GBufferShader terrain = null;
+    private @Nullable GBufferShader water = null;
+    private @Nullable GBufferShader block = null;
 
-    public final @Nullable ShadowShader shadow;
+    private @Nullable ShadowShader shadow = null;
 
-    public final BlitShader blit_color_identical;
-    public final BlitShader blit_depth_identical;
-    public final BlitShader blit_color_mismatched;
-    public final BlitShader blit_depth_mismatched;
+    private @Nullable BlitShader blit_color_identical = null;
+    private @Nullable BlitShader blit_depth_identical = null;
+    private @Nullable BlitShader blit_color_mismatched = null;
+    private @Nullable BlitShader blit_depth_mismatched = null;
 
-    public final @Nullable ObjectList<CompositeShader> deferredList;
-    public final @Nullable ObjectList<CompositeShader> compositeList;
-    public final @Nullable CompositeShader _final;
+    private @Nullable ObjectList<CompositeShader> deferredList = null;
+    private @Nullable ObjectList<CompositeShader> compositeList = null;
+    private @Nullable CompositeShader _final = null;
 
+    private boolean isValid = false;
+
+    public void init_implement_this_one(IShaderPool shaderPool,
+                                        @Nullable DimensionInfo dimension,
+                                        ShaderPackManager packs,
+                                        GeneralUniforms uniforms,
+                                        @Nullable List<Uniform<?>> customUniforms) throws ShaderException {
+        // TODO: Implement this one pls
+    }
+
+    @Deprecated
     public static ShaderBinding init(IShaderPool shaderPool,
                                      @Nullable DimensionInfo dimension,
                                      ShaderPackManager packs,
@@ -114,9 +127,7 @@ public class ShaderBinding {
 
             {
                 // TODO: This code is ASS, session terminated...
-                val internalLoader = new ShaderLoader(InternalShaderPack.INSTANCE,
-                                                     packs,
-                                                     dimension);
+                val internalLoader = new ShaderLoader(InternalShaderPack.INSTANCE, packs, dimension);
 
                 internalLoader.inExpectedShaders = ShaderTypes.internal;
                 internalLoader.inParams = ShaderLoaderInParams.builder()
@@ -145,6 +156,8 @@ public class ShaderBinding {
             b.deferredList(b.composite(shaderPool, ShaderTypes.deferredList));
             b.compositeList(b.composite(shaderPool, ShaderTypes.compositeList));
             b._final(b.composite(shaderPool, ShaderTypes._final));
+
+            b.isValid(true);
             return b.lockAndBuild();
         } catch (Throwable t) {
             safeDeinit(b.loadedShaders);
@@ -159,9 +172,12 @@ public class ShaderBinding {
         }
 
         safeDeinit(loadedShaders);
+        isValid = false;
     }
 
     public boolean use(@Nullable ManagedShader shader) {
+        assert isValid;
+
         if (shader == current) {
             return false;
         }
@@ -179,6 +195,165 @@ public class ShaderBinding {
         }
         return true;
     }
+
+    // region Getters
+    public @Nullable ManagedShader current() {
+        assert isValid;
+        return current;
+    }
+
+    public @NotNull ObjectList<GBufferShader> gBufferList() {
+        assert isValid;
+        assert gBufferList != null;
+        return gBufferList;
+    }
+
+    public @NotNull ObjectList<ManagedShader> loadedShaders() {
+        assert isValid;
+        assert loadedShaders != null;
+        return loadedShaders;
+    }
+
+    public @NotNull GBufferShader basic() {
+        assert isValid;
+        assert basic != null;
+        return basic;
+    }
+
+    public @NotNull GBufferShader skybasic() {
+        assert isValid;
+        assert skybasic != null;
+        return skybasic;
+    }
+
+    public @NotNull GBufferShader textured() {
+        assert isValid;
+        assert textured != null;
+        return textured;
+    }
+
+    public @NotNull GBufferShader armor_glint() {
+        assert isValid;
+        assert armor_glint != null;
+        return armor_glint;
+    }
+
+    public @NotNull GBufferShader spidereyes() {
+        assert isValid;
+        assert spidereyes != null;
+        return spidereyes;
+    }
+
+    public @NotNull GBufferShader beaconbeam() {
+        assert isValid;
+        assert beaconbeam != null;
+        return beaconbeam;
+    }
+
+    public @NotNull GBufferShader clouds() {
+        assert isValid;
+        assert clouds != null;
+        return clouds;
+    }
+
+    public @NotNull GBufferShader skytextured() {
+        assert isValid;
+        assert skytextured != null;
+        return skytextured;
+    }
+
+    public @NotNull GBufferShader textured_lit() {
+        assert isValid;
+        assert textured_lit != null;
+        return textured_lit;
+    }
+
+    public @NotNull GBufferShader entities() {
+        assert isValid;
+        assert entities != null;
+        return entities;
+    }
+
+    public @NotNull GBufferShader weather() {
+        assert isValid;
+        assert weather != null;
+        return weather;
+    }
+
+    public @NotNull GBufferShader hand() {
+        assert isValid;
+        assert hand != null;
+        return hand;
+    }
+
+    public @NotNull GBufferShader hand_water() {
+        assert isValid;
+        assert hand_water != null;
+        return hand_water;
+    }
+
+    public @NotNull GBufferShader terrain() {
+        assert isValid;
+        assert terrain != null;
+        return terrain;
+    }
+
+    public @NotNull GBufferShader water() {
+        assert isValid;
+        assert water != null;
+        return water;
+    }
+
+    public @NotNull GBufferShader block() {
+        assert isValid;
+        assert block != null;
+        return block;
+    }
+
+    public @Nullable ShadowShader shadow() {
+        assert isValid;
+        return shadow;
+    }
+
+    public @NotNull BlitShader blit_color_identical() {
+        assert isValid;
+        assert blit_color_identical != null;
+        return blit_color_identical;
+    }
+
+    public @NotNull BlitShader blit_depth_identical() {
+        assert isValid;
+        assert blit_depth_identical != null;
+        return blit_depth_identical;
+    }
+
+    public @NotNull BlitShader blit_color_mismatched() {
+        assert isValid;
+        assert blit_color_mismatched != null;
+        return blit_color_mismatched;
+    }
+
+    public @NotNull BlitShader blit_depth_mismatched() {
+        assert isValid;
+        assert blit_depth_mismatched != null;
+        return blit_depth_mismatched;
+    }
+
+    public @Nullable ObjectList<CompositeShader> deferredList() {
+        assert isValid;
+        return deferredList;
+    }
+
+    public @Nullable ObjectList<CompositeShader> compositeList() {
+        assert isValid;
+        return compositeList;
+    }
+
+    public @Nullable CompositeShader _final() {
+        assert isValid;
+        return _final;
+    }
+    // endregion
 
     @SuppressWarnings("unused") //Lombok builder override
     private static class Builder {
@@ -251,3 +426,4 @@ public class ShaderBinding {
         }
     }
 }
+
