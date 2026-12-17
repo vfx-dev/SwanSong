@@ -71,18 +71,23 @@ public record ShaderProperties(Screen screen,
                 if (name.equals("screen.columns")) {
                     columnSize = Integer.parseInt(value);
                 } else {
-                    var subColumnSize = DEFAULT_COLUMNS_SIZE;
-
                     val columnsStartIndex = name.indexOf(".columns");
+                    val nameStartIndex = "screen.".length();
+                    val screenName = name.substring(nameStartIndex, columnsStartIndex == -1 ? name.length() : columnsStartIndex);
+
+                    Screen.SubScreen existingPage = null;
+                    if (screenSubPages.containsKey(screenName)) {
+                        existingPage = screenSubPages.get(screenName);
+                    }
+
+                    var subColumnSize = existingPage != null ? existingPage.columnSize() : DEFAULT_COLUMNS_SIZE;
                     if (columnsStartIndex != -1) {
                         subColumnSize = Math.max(1, Integer.parseInt(value));
                     }
 
                     ObjectList<String> entries;
-                    val nameStartIndex = "screen.".length();
-                    val screenName = name.substring(nameStartIndex, columnsStartIndex == -1 ? name.length() : columnsStartIndex);
-                    if (screenSubPages.containsKey(screenName)) {
-                        entries = screenSubPages.get(screenName).entries(); // Already been added, just changing columns size
+                    if (existingPage != null) {
+                        entries = existingPage.entries(); // Already been added, just changing columns size
                     } else {
                         entries = parseScreenPage(value); // New entry, parse it
                     }
