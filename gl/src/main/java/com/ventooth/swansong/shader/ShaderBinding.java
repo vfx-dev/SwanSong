@@ -74,7 +74,7 @@ public class ShaderBinding {
         try {
             val gBuffers = new GBufferShader[GBufferKey.count()];
             for (val key : gBufferKeys) {
-                gBuffers[key.index] = b.gBuffer(shaderPool, key.id);
+                gBuffers[key.index] = key.required ? b.gBuffer(shaderPool, key.id) : b.gBufferOpt(shaderPool, key.id);
             }
             b.gBuffers(gBuffers);
 
@@ -88,6 +88,7 @@ public class ShaderBinding {
                                                      dimension);
 
                 internalLoader.inExpectedShaders = ShaderTypes.internal;
+                internalLoader.inFallbacks = ShaderTypes.internalFallbacks;
                 internalLoader.inParams = ShaderLoaderInParams.builder()
                                                               .handDepth(1)
                                                               .build();

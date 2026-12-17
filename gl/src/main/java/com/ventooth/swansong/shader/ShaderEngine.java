@@ -159,6 +159,13 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         return host.shaderPacks();
     }
 
+    /**
+     * {@return the gbuffer programs to load} Override to add programs to {@link GBufferKey#BUILTIN}.
+     */
+    protected List<GBufferKey> gBufferKeys() {
+        return GBufferKey.BUILTIN;
+    }
+
     public Logger log() {
         return log;
     }
