@@ -11,7 +11,6 @@
 package com.ventooth.swansong.shader.compile;
 
 import com.ventooth.swansong.shader.ShaderId;
-import com.ventooth.swansong.shader.ShaderTypes;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
@@ -22,8 +21,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+
 @RequiredArgsConstructor
 public class ShaderPool implements IShaderPool {
+    private final Map<ShaderId, ShaderId> fallbacks;
     private volatile Object2ObjectMap<ShaderId, CompiledProgram> programs = new Object2ObjectOpenHashMap<>();
     private volatile ObjectSet<ShaderId> borrowed = new ObjectOpenHashSet<>();
     private volatile boolean dead = false;
@@ -54,7 +56,7 @@ public class ShaderPool implements IShaderPool {
         if (disabled != null) {
             val path = shader.path();
             if (disabled.contains(path) || disabled.contains(path.substring(path.lastIndexOf('/') + 1))) {
-                val fallback = ShaderTypes.getFallback(loc);
+                val fallback = fallbacks.get(loc);
                 return fallback == null ? null : borrowShader(fallback, essential);
             }
         }

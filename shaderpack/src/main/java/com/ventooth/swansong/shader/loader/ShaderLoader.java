@@ -19,7 +19,6 @@ import com.ventooth.swansong.resources.pack.ShaderPack;
 import com.ventooth.swansong.shader.MCRenderStage;
 import com.ventooth.swansong.shader.Report;
 import com.ventooth.swansong.shader.ShaderId;
-import com.ventooth.swansong.shader.ShaderTypes;
 import com.ventooth.swansong.shader.config.ConfigEntry;
 import com.ventooth.swansong.shader.info.ShaderProperties;
 import com.ventooth.swansong.shader.info.ShaderVar;
@@ -55,6 +54,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
@@ -62,6 +62,7 @@ import java.util.function.DoubleConsumer;
 public class ShaderLoader {
     //region input - populate before load()
     public ObjectList<ShaderId> inExpectedShaders;
+    public Map<ShaderId, ShaderId> inFallbacks = Map.of();
     //miscellaneous parameters
     public ShaderLoaderInParams inParams;
     //shader txt config file contents
@@ -343,7 +344,7 @@ public class ShaderLoader {
             val geom = runStage1(path + ".gsh");
             if (vert == null && frag == null) {
                 //This is correct if the shader doesn't exist at all
-                loc = ShaderTypes.getFallback(loc);
+                loc = inFallbacks.get(loc);
                 if (loc != null) {
                     path = shaderPath(loc);
                     continue;

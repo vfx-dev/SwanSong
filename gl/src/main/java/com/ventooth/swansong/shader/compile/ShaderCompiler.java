@@ -36,7 +36,7 @@ public final class ShaderCompiler {
     public static ShaderPool compile(ShaderLoader loader,
                                      List<AttribMapping> attribs,
                                      @Nullable Report report) {
-        val pool = new ShaderPool();
+        val pool = new ShaderPool(loader.inFallbacks);
         val disabled = loader.outDisabled;
         if (disabled != null && !disabled.isEmpty()) {
             pool.setDisabled(disabled);

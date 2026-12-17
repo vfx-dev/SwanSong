@@ -28,6 +28,7 @@ import com.ventooth.swansong.shader.texbuf.BufferConfig;
 import com.ventooth.swansong.shader.uniform.CompiledUniforms;
 import com.ventooth.swansong.todo.tess.DanglingWiresTess;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -73,14 +74,20 @@ class FixedEngineState {
 
     private static ShaderLoader createLoader(ShaderEngine<?> engine, ShaderPack pack, @Nullable DimensionInfo dimension) {
         val loader = new ShaderLoader(pack, engine.host().shaderPacks(), dimension);
-        loader.inExpectedShaders = ShaderTypes.general;
+        val keys = engine.gBufferKeys();
+        val expected = new ObjectArrayList<ShaderId>(keys.size() + ShaderTypes.general.size());
+        for (val key : keys) {
+            expected.add(key.id);
+        }
+        expected.addAll(ShaderTypes.general);
+        loader.inExpectedShaders = expected;
+        loader.inFallbacks = GBufferKey.fallbacks(keys);
         loader.inParams = ShaderLoaderInParams.builder()
                                               .handDepth(engine.host().handDepth())
                                               .renderQuality(engine.host().renderQuality())
                                               .shadowQuality(engine.host().shadowQuality())
                                               .build();
-        loader.inShaderConfig = engine.host().shaderPacks()
-                                                    .readShaderPackConfig();
+        loader.inShaderConfig = engine.host().shaderPacks().readShaderPackConfig();
         loader.inEnvInfo = EnvInfo.get();
         return loader;
     }
@@ -91,13 +98,11 @@ class FixedEngineState {
         val b = builder();
         b.dimension = dimension;
         try {
-            engine.host().shaderPacks()
-                                .cleanDebugDir();
+            engine.host().shaderPacks().cleanDebugDir();
         } catch (IOException ignored) {
         }
 
-        val pack = engine.host().shaderPacks()
-                                       .createShaderPack();
+        val pack = engine.host().shaderPacks().createShaderPack();
         if (pack == null) {
             return null;
         }
@@ -111,8 +116,7 @@ class FixedEngineState {
         val mainLoader = createLoader(engine, pack, dimension);
 
         val loaders = new ArrayList<ShaderLoader>();
-        val referencePack = engine.host().shaderPacks()
-                                                .referencePack();
+        val referencePack = engine.host().shaderPacks().referencePack();
         if (referencePack != null && pack != referencePack) {
             loaders.add(createLoader(engine, referencePack, dimension));
         }
@@ -126,10 +130,11 @@ class FixedEngineState {
         val shaderVars = mainLoader.outShaderVars;
         b.compiledUniforms = shaderVars == null
                              ? null
-                             : CompiledUniforms.createCompiledUniforms(engine.state().uniforms()
-                                                                                                  .funcLookup(),
-                                                                   shaderVars,
-                                                                   engine.host().uniformDumpDir());
+                             : CompiledUniforms.createCompiledUniforms(
+                                     engine.state().uniforms().funcLookup(),
+                                     shaderVars,
+                                     engine.host().uniformDumpDir()
+                               );
 
         val customUniforms = b.compiledUniforms == null ? null : b.compiledUniforms.wrapUniforms();
 
@@ -163,10 +168,9 @@ class FixedEngineState {
             b.manager = ShaderBinding.init(shaderPool,
                                            dimension,
                                            engine.shaderPacks(),
-                                           engine.state()
-                                                 .uniforms(),
+                                           engine.state().uniforms(),
                                            customUniforms,
-                                           GBufferKey.BUILTIN);
+                                           engine.gBufferKeys());
 
             if (b.manager.shadow != null) {
                 b.shadow = ShadowProperties.from(outParams, (float) engine.host().shadowQuality());
@@ -190,9 +194,9 @@ class FixedEngineState {
                     Share.log.warn("Invalid render target index: {}", renderTargetIndex);
                     continue;
                 }
-                val configBuilder = configBuilders.computeIfAbsent(renderTarget,
-                                                                   index -> BufferConfig.builder()
-                                                                                        .name(index.name()));
+                val configBuilder = configBuilders.computeIfAbsent(
+                        renderTarget, index -> BufferConfig.builder().name(index.name())
+                );
                 if (info != null) {
                     info.renderTargets.add(configBuilder.name);
                 }
