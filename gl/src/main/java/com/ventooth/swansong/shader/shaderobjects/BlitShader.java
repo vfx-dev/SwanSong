@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Contract;
 
 import java.util.List;
 
-public class BlitShader extends ManagedShader {
+public final class BlitShader extends ManagedShader {
     private static final List<Uniform<?>> RELEVANT_UNIFORMS = ShaderSamplers.Composite.uniforms();
 
     public BlitShader(ShaderId loc, CompiledProgram prog) {

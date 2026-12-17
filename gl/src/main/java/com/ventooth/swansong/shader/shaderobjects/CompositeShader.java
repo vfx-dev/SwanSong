@@ -31,7 +31,7 @@ import java.util.Set;
 
 @Accessors(fluent = true,
            chain = false)
-public class CompositeShader extends ManagedShader {
+public final class CompositeShader extends ManagedShader {
     @Getter
     private final Set<CompositeTextureData> mipmapEnabled; // TODO: Do we make this sorted?
 

@@ -165,9 +165,10 @@ class FixedEngineState {
                                            engine.shaderPacks(),
                                            engine.state()
                                                  .uniforms(),
-                                           customUniforms);
+                                           customUniforms,
+                                           GBufferKey.BUILTIN);
 
-            if (b.manager.shadow() != null) {
+            if (b.manager.shadow != null) {
                 b.shadow = ShadowProperties.from(outParams, (float) engine.host().shadowQuality());
             }
             engine.state().applyParams(outParams);
@@ -177,7 +178,7 @@ class FixedEngineState {
 
         val configBuilders = new EnumMap<CompositeTextureData, BufferConfig.Builder>(CompositeTextureData.class);
 
-        for (val shader : b.manager.loadedShaders()) {
+        for (val shader : b.manager.loadedShaders) {
             val renderTargets = shader.renderTargets();
             val size = renderTargets.size();
             val info = report == null ? null : report.foundShaders.computeIfAbsent(shader.srcPath(),

@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Contract;
 
 import java.util.List;
 
-public class ShadowShader extends ManagedShader {
+public final class ShadowShader extends ManagedShader {
     public ShadowShader(ShaderId loc, CompiledProgram prog) {
         super(loc, prog);
     }
