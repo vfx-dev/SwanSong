@@ -168,7 +168,7 @@ public class StateGraph {
         ShadowBegin {
             @Override
             void enter(ShaderEngine<?> e, Node from) {
-                e.use(e.fixed.manager.shadow);
+                e.use(e.fixed.manager.shadow());
                 e.lockShader();
             }
         },
@@ -190,7 +190,7 @@ public class StateGraph {
             @Override
             void enter(ShaderEngine<?> e, Node from) {
                 enterSky(e, from);
-                e.use(e.fixed.manager.skybasic);
+                e.use(e.fixed.manager.skybasic());
             }
 
             @Override
@@ -202,7 +202,7 @@ public class StateGraph {
             @Override
             void enter(ShaderEngine<?> e, Node from) {
                 enterSky(e, from);
-                e.use(e.fixed.manager.skytextured);
+                e.use(e.fixed.manager.skytextured());
             }
 
             @Override
@@ -216,7 +216,7 @@ public class StateGraph {
                 e.shaderData.pushEntity(ShaderEntityData.CLOUDS);
                 e.state()
                  .updateRenderStage(MCRenderStage.CLOUDS);
-                e.use(e.fixed.manager.clouds);
+                e.use(e.fixed.manager.clouds());
             }
 
             @Override
@@ -224,26 +224,26 @@ public class StateGraph {
                 e.shaderData.popEntity();
             }
         },
-        RenderChunk0(MCRenderStage.TERRAIN_SOLID, b -> b.terrain),
-        RenderWeatherEntities0(MCRenderStage.ENTITIES, b -> b.entities),
+        RenderChunk0(MCRenderStage.TERRAIN_SOLID, b -> b.terrain()),
+        RenderWeatherEntities0(MCRenderStage.ENTITIES, b -> b.entities()),
         RenderEntities0,
-        RenderBlockEntities0(MCRenderStage.BLOCK_ENTITIES, b -> b.block),
-        RenderSelectionBox(MCRenderStage.NONE, b -> b.basic),
-        RenderBlockDamage(MCRenderStage.TERRAIN_SOLID, b -> b.terrain),
-        RenderParticlesLit(MCRenderStage.PARTICLES, b -> b.textured_lit),
-        RenderParticles(null, b -> b.textured),
-        RenderWeather(MCRenderStage.RAIN_SNOW, b -> b.weather),
+        RenderBlockEntities0(MCRenderStage.BLOCK_ENTITIES, b -> b.block()),
+        RenderSelectionBox(MCRenderStage.NONE, b -> b.basic()),
+        RenderBlockDamage(MCRenderStage.TERRAIN_SOLID, b -> b.terrain()),
+        RenderParticlesLit(MCRenderStage.PARTICLES, b -> b.textured_lit()),
+        RenderParticles(null, b -> b.textured()),
+        RenderWeather(MCRenderStage.RAIN_SNOW, b -> b.weather()),
         RenderHand0 {
             @Override
             void enter(ShaderEngine<?> e, Node from) {
                 e.renderHand();
             }
         },
-        RenderChunk1(MCRenderStage.TERRAIN_TRANSLUCENT, b -> b.water),
-        RenderWeatherEntities1(MCRenderStage.ENTITIES, b -> b.entities),
+        RenderChunk1(MCRenderStage.TERRAIN_TRANSLUCENT, b -> b.water()),
+        RenderWeatherEntities1(MCRenderStage.ENTITIES, b -> b.entities()),
         RenderEntities1,
-        RenderBlockEntities1(MCRenderStage.BLOCK_ENTITIES, b -> b.block),
-        RenderLast(MCRenderStage.NONE, b -> b.textured_lit) {
+        RenderBlockEntities1(MCRenderStage.BLOCK_ENTITIES, b -> b.block()),
+        RenderLast(MCRenderStage.NONE, b -> b.textured_lit()) {
             @Override
             void exit(ShaderEngine<?> e, Node to) {
                 if (to == RenderBegin) {
@@ -307,7 +307,7 @@ public class StateGraph {
             protected void push(ShaderEngine<?> e, Node currentNode) {
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.basic);
+                    e.use(e.fixed.manager.basic());
                 }
             }
 
@@ -326,7 +326,7 @@ public class StateGraph {
                     e.state().pushRenderStage();
                     e.pushShader();
                     e.state().updateRenderStage(MCRenderStage.TERRAIN_SOLID);
-                    e.use(e.fixed.manager.terrain);
+                    e.use(e.fixed.manager.terrain());
                 }
             }
 
@@ -344,7 +344,7 @@ public class StateGraph {
             protected void push(ShaderEngine<?> e, Node currentNode) {
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.armor_glint);
+                    e.use(e.fixed.manager.armor_glint());
                 }
             }
 
@@ -363,7 +363,7 @@ public class StateGraph {
                     e.state().pushRenderStage();
                     e.pushShader();
                     e.state().updateRenderStage(MCRenderStage.ENTITIES);
-                    e.use(e.fixed.manager.spidereyes);
+                    e.use(e.fixed.manager.spidereyes());
                 }
             }
 
@@ -381,7 +381,7 @@ public class StateGraph {
             protected void push(ShaderEngine<?> e, Node currentNode) {
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.textured_lit);
+                    e.use(e.fixed.manager.textured_lit());
                 }
             }
 
@@ -398,7 +398,7 @@ public class StateGraph {
             protected void push(ShaderEngine<?> e, Node currentNode) {
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.textured_lit);
+                    e.use(e.fixed.manager.textured_lit());
                 }
             }
 
@@ -417,7 +417,7 @@ public class StateGraph {
                 e.state().updateRenderStage(MCRenderStage.ENTITIES);
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.basic);
+                    e.use(e.fixed.manager.basic());
                 }
             }
 
@@ -450,7 +450,7 @@ public class StateGraph {
                 e.state().updateRenderStage(MCRenderStage.BLOCK_ENTITIES);
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.beaconbeam);
+                    e.use(e.fixed.manager.beaconbeam());
                 }
             }
 
@@ -468,7 +468,7 @@ public class StateGraph {
             protected void push(ShaderEngine<?> e, Node currentNode) {
                 if (currentNode.isRender) {
                     e.pushShader();
-                    e.use(e.fixed.manager.textured);
+                    e.use(e.fixed.manager.textured());
                 }
             }
 
