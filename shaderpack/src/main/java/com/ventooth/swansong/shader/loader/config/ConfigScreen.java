@@ -21,10 +21,12 @@ import org.jetbrains.annotations.Unmodifiable;
 public class ConfigScreen extends ConfigEntryBase implements ConfigEntry.Screen {
     public final ObjectList<@Nullable ConfigEntry> content;
     private final ObjectList<ConfigEntry> contentUnmodifiable;
+    private final int columnSize;
 
-    public ConfigScreen(PackLocalizer locale, String screenName, ObjectList<@Nullable ConfigEntry> content) {
+    public ConfigScreen(PackLocalizer locale, String screenName, int columnSize, ObjectList<@Nullable ConfigEntry> content) {
         super(Localization.createScreen(locale, screenName));
         this.content = content;
+        this.columnSize = columnSize;
         this.contentUnmodifiable = ObjectLists.unmodifiable(content);
     }
 
@@ -45,7 +47,7 @@ public class ConfigScreen extends ConfigEntryBase implements ConfigEntry.Screen 
 
     @Override
     public int columnsHint() {
-        return 2;
+        return this.columnSize;
     }
 
     @Override

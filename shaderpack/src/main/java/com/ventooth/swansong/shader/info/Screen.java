@@ -18,6 +18,9 @@ import org.jetbrains.annotations.Nullable;
 
 public record Screen(@NotNull ObjectSet<String> sliders,
                      @Nullable ObjectList<String> mainPage,
-                     @NotNull Object2ObjectMap<String, ObjectList<String>> subPages) {
+                     @NotNull Object2ObjectMap<String, SubScreen> subPages,
+                     int columnSize) {
+    public record SubScreen(ObjectList<String> entries, int columnSize) {
 
+    }
 }

@@ -538,13 +538,14 @@ public class ShaderLoader {
         val profile =
                 profilesList != null && !profilesList.isEmpty() ? new ConfigProfile(outLocale, allOptions, profilesList)
                                                                 : null;
+        val columnSize = screenInfo != null ? screenInfo.columnSize() : ShaderProperties.DEFAULT_COLUMNS_SIZE;
         if (mainPage == null) {
             readStage1Options(allOptions::add);
             val mainScreenContent = new ObjectArrayList<ConfigEntry>();
             if (profile != null) {
                 mainScreenContent.add(profile);
             }
-            val root = new ConfigRootScreen(outLocale, mainScreenContent, allOptions, packs);
+            val root = new ConfigRootScreen(outLocale, mainScreenContent, allOptions, columnSize, packs);
             outConfigScreen = root;
             for (int i = 0; i < allOptions.size(); i++) {
                 var opt = allOptions.get(i);
@@ -559,13 +560,13 @@ public class ShaderLoader {
                 allOptions.add(opt);
                 optionsMap.put(opt.name, opt);
             });
-            val rootScreen = new ConfigRootScreen(outLocale, new ObjectArrayList<>(), allOptions, packs);
+            val rootScreen = new ConfigRootScreen(outLocale, new ObjectArrayList<>(), allOptions, columnSize, packs);
             outConfigScreen = rootScreen;
             val subScreens = new Object2ObjectOpenHashMap<String, ConfigScreen>();
             //Init sub-screens
             Object2ObjectMaps.fastForEach(screenInfo.subPages(), entry -> {
                 val key = entry.getKey();
-                subScreens.put(key, new ConfigScreen(outLocale, key, new ObjectArrayList<>()));
+                subScreens.put(key, new ConfigScreen(outLocale, key, entry.getValue().columnSize(), new ObjectArrayList<>()));
             });
             //Construct layout
             parseScreen(rootScreen.content,
@@ -584,7 +585,7 @@ public class ShaderLoader {
                                       optionsMap,
                                       profile,
                                       sliders,
-                                      value,
+                                      value.entries(),
                                       optionsIndices,
                                       rootScreen);
                       });

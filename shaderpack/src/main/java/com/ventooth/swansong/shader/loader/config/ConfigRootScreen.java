@@ -33,8 +33,9 @@ public class ConfigRootScreen extends ConfigScreen implements ConfigEntry.RootSc
     public ConfigRootScreen(PackLocalizer locale,
                             @NotNull ObjectList<@Nullable ConfigEntry> content,
                             @NotNull ObjectList<@NotNull Option> allOptions,
+                            int columnSize,
                             ShaderPackManager packs) {
-        super(locale, null, content);
+        super(locale, null, columnSize, content);
         this.allOptions = allOptions;
         this.packs = packs;
         initialValues = new IntArrayList(allOptions.size());
