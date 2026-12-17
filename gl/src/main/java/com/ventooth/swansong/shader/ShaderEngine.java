@@ -31,6 +31,8 @@ import com.ventooth.swansong.sufrace.CustomTexture2D;
 import com.ventooth.swansong.sufrace.CustomTexture;
 import com.ventooth.swansong.sufrace.Framebuffer;
 import com.ventooth.swansong.sufrace.HFNoiseTexture2D;
+import com.ventooth.swansong.sufrace.PBRLoader;
+import com.ventooth.swansong.sufrace.PBRTextureState;
 import com.ventooth.swansong.sufrace.Texture2D;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
@@ -92,6 +94,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
     // TODO: [CUSTOM_TEX] Do we bundle this with the custom textures?
     private Texture2D noiseTex;
+    private Texture2D defaultNormals;
+    private Texture2D defaultSpecular;
+    private final PBRLoader pbrLoader;
 
     private DrawBuffers buffers;
     private Set<CompositeTextureData> sampledTextures = EnumSet.noneOf(CompositeTextureData.class);
@@ -125,12 +130,17 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     protected ShaderEngine(STATE state, HostRenderer host, ShadowPassRenderer shadowPass, StateGraph.Order stageOrder) {
         this.state = state;
         this.host = host;
+        this.pbrLoader = new PBRLoader(host);
         this.shadowPass = shadowPass;
         this.graph = new StateGraph(this, stageOrder);
     }
 
     public STATE state() {
         return state;
+    }
+
+    public PBRLoader pbr() {
+        return pbrLoader;
     }
 
     public HostRenderer host() {
@@ -595,6 +605,12 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
                                                              BufferNameUtil.gbufferFormatNameFromEnum(noiseTex.internalFormat())));
         }
 
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        defaultNormals = Texture2D.ofColoredPixel("default_normals", 0xFF7F7FFF);
+        defaultSpecular = Texture2D.ofColoredPixel("default_specular", 0x00000000);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
+        host.invalidateTextureBindings();
+
         if (fixed.compiledUniforms != null) {
             fixed.compiledUniforms.reset();
         }
@@ -639,6 +655,12 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             noiseTex.deinit();
             noiseTex = null;
         }
+        if (defaultNormals != null) {
+            defaultNormals.deinit();
+            defaultNormals = null;
+            defaultSpecular.deinit();
+            defaultSpecular = null;
+        }
         deinitFramebuffers();
         compositeMesh.deinit();
         shaderStack.clear();
@@ -663,7 +685,36 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             GLDebugGroups.RENDER_DEFERRED.push();
             deferredPipeline.run();
             GLDebugGroups.RENDER_DEFERRED.pop();
+            bindNormalsAndSpecular(null, null);
+            host.invalidateTextureBindings();
         }
+    }
+
+    public void bindPbr(@Nullable PBRTextureState tex) {
+        if (tex == null || !tex.isValid()) {
+            bindNormalsAndSpecular(null, null);
+            return;
+        }
+        var maps = tex.maps();
+        if (maps == null) {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.normals());
+            maps = pbrLoader.load(tex);
+            tex.maps(maps);
+        }
+        if (tex.atlas()) {
+            state.updateAtlasSize(tex.width(), tex.height());
+        } else {
+            state.updateAtlasSize(0, 0);
+        }
+        bindNormalsAndSpecular(maps.norm(), maps.spec());
+    }
+
+    public void bindNormalsAndSpecular(@Nullable Texture2D normals, @Nullable Texture2D specular) {
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.normals());
+        (normals != null ? normals : defaultNormals).bind();
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.specular());
+        (specular != null ? specular : defaultSpecular).bind();
+        GL13.glActiveTexture(GL13.GL_TEXTURE0 + ShaderSamplers.GBuffer.texture());
     }
 
     private void resizeFramebuffers(int width, int height, @Nullable Report report) {
@@ -811,6 +862,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             host.invalidateTextureBindings();
         }
 
+        bindNormalsAndSpecular(null, null);
+        host.invalidateTextureBindings();
+
         state.updateCelestialAngle();
 
         if (fixed.shadow != null) {
@@ -888,17 +942,14 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     }
 
     public void genMipmaps(ObjectList<Texture2D> mipInputs) {
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-        {
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-
-            for (val mipInput : mipInputs) {
-                mipInput.bind();
-                GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-                DebugMarker.TEXTURE_MIP_GEN.insert(mipInput.name());
-            }
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        for (val mipInput : mipInputs) {
+            mipInput.bind();
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
+            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+            DebugMarker.TEXTURE_MIP_GEN.insert(mipInput.name());
         }
-        GL11.glPopAttrib();
+        host.invalidateTextureBindings();
     }
 
     public void genMipmap(@Nullable Texture2D tex) {
@@ -906,14 +957,11 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             return;
         }
 
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         tex.bind();
+        GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
         GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-
-        GL11.glPopAttrib();
-
+        host.invalidateTextureBindings();
     }
 
     public void blitColors(Int2ObjectMap<Texture2D> src, Int2ObjectMap<Texture2D> dst) {

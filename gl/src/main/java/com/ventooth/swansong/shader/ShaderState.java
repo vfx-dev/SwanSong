@@ -123,8 +123,7 @@ public abstract class ShaderState {
     private final Vector3d moonPosition = new Vector3d();
     private final Vector3d shadowLightPosition = new Vector3d();
 
-    // TODO: Wire fog state
-    private final boolean fogEnabled = false;
+    private boolean fogEnabled = true;
     private int fogMode = GL11.GL_EXP;
     private final Vector3d fogColor = new Vector3d();
     private final Vector3d skyColor = new Vector3d();
@@ -148,6 +147,9 @@ public abstract class ShaderState {
     private double centerDepthSmooth = 0;
 
     private boolean useOldBlockLight = true;
+    private ShaderLoaderOutParams.Quality clouds;
+    private boolean sun = true;
+    private boolean moon = true;
 
     private int blockEntityId = 0;
     private int entityId = 0;
@@ -168,9 +170,24 @@ public abstract class ShaderState {
         } else {
             useOldBlockLight = params.oldLighting;
         }
+        clouds = params.clouds;
+        sun = params.sun == null || params.sun;
+        moon = params.moon == null || params.moon;
     }
 
     // region Getters
+    public ShaderLoaderOutParams.Quality clouds() {
+        return clouds;
+    }
+
+    public boolean sun() {
+        return sun;
+    }
+
+    public boolean moon() {
+        return moon;
+    }
+
     public double sunAngle() {
         return sunAngle;
     }
@@ -428,7 +445,7 @@ public abstract class ShaderState {
     public void updateAtlasSize(int width, int height) {
         if (atlasSize.x != width || atlasSize.y != height) {
             atlasSize.set(width, height);
-            updateUniforms();
+            uniforms.updateAtlasSize();
         }
     }
 
@@ -600,8 +617,8 @@ public abstract class ShaderState {
         GL11.glRotated(sunPathRotation, 1D, 0D, 0D);
 
         if (fov == null) {
-            val mod = intervalStep - (intervalStep / 2.0);
-            GL11.glTranslated(camPos.x % mod, camPos.y % mod, camPos.z % mod);
+            val half = intervalStep / 2.0;
+            GL11.glTranslated(camPos.x % intervalStep - half, camPos.y % intervalStep - half, camPos.z % intervalStep - half);
         }
 
         // We clear this just to be sure...
@@ -697,6 +714,13 @@ public abstract class ShaderState {
     public void updateSkyColor(double r, double g, double b) {
         skyColor.set(r, g, b);
         updateUniforms();
+    }
+
+    public void updateFogEnabled(boolean enabled) {
+        if (fogEnabled != enabled) {
+            fogEnabled = enabled;
+            updateUniforms();
+        }
     }
 
     public void updateFogMode(int mode) {

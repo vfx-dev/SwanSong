@@ -11,6 +11,9 @@
 package com.ventooth.swansong.mixin.mixins.client.hooks;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.ventooth.swansong.api.ShaderStateInfo;
 import com.ventooth.swansong.mixin.extensions.RendererLivingEntityExt;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
 import com.ventooth.swansong.platform.McShaderIds;
@@ -58,6 +61,16 @@ public abstract class ItemRendererMixin {
             require = 1)
     private void hook_EndGlint(CallbackInfo ci) {
         RendererLivingEntityExt.endGlint();
+    }
+
+    @WrapOperation(method = "renderItem(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;ILnet/minecraftforge/client/IItemRenderer$ItemRenderType;)V",
+                   at = @At(value = "INVOKE",
+                            target = "Lnet/minecraft/item/ItemStack;hasEffect(I)Z",
+                            remap = false),
+                   remap = false,
+                   require = 1)
+    private boolean skip_ShadowGlint(ItemStack stack, int pass, Operation<Boolean> original) {
+        return !ShaderStateInfo.shadowPassActive() && original.call(stack, pass);
     }
 
     @Inject(method = "updateEquippedItem",

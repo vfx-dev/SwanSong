@@ -81,6 +81,14 @@ public interface HostRenderer extends BlockStateLookup {
     default void invalidateTextureBindings() {
     }
 
+    default boolean normalMapping() {
+        return true;
+    }
+
+    default boolean specularMapping() {
+        return true;
+    }
+
     enum Lifecycle {
         RELOAD_SCHEDULED,
         LOADED,

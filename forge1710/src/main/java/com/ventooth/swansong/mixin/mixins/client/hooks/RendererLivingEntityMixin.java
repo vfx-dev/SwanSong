@@ -15,6 +15,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.ventooth.swansong.api.ShaderStateInfo;
 import com.ventooth.swansong.mixin.extensions.RendererLivingEntityExt;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
 import lombok.val;
@@ -41,7 +42,11 @@ public abstract class RendererLivingEntityMixin {
                                               Operation<Integer> original,
                                               @Share("passRef") LocalIntRef passRef) {
         passRef.set(pass);
-        return original.call(thiz, entity, pass, subTick);
+        val result = original.call(thiz, entity, pass, subTick);
+        if ((result & 15) == 15 && ShaderStateInfo.shadowPassActive()) {
+            return result & ~15 | 1;
+        }
+        return result;
     }
 
     @WrapOperation(method = "doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V",
