@@ -14,8 +14,8 @@ import com.falsepattern.lib.util.RenderUtil;
 import com.ventooth.swansong.Share;
 import com.ventooth.swansong.config.CompatConfig;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
+import com.ventooth.swansong.shader.GBufferKey;
 import com.ventooth.swansong.shader.MCRenderStage;
-import com.ventooth.swansong.shader.ShaderBinding;
 import com.ventooth.swansong.shader.ShaderEngine;
 import com.ventooth.swansong.shader.StateGraph;
 import lombok.AccessLevel;
@@ -40,7 +40,7 @@ public final class EventHijacker {
             e.state().pushRenderStage();
             pushShader(e);
             e.state().updateRenderStage(MCRenderStage.NONE);
-            use(e, ShaderBinding::basic);
+            use(e, GBufferKey.BASIC);
         }
 
         @Override
@@ -55,7 +55,7 @@ public final class EventHijacker {
         protected void push(ShaderEngine<?> e, StateGraph.Node currentNode) {
             if (currentNode.isRender) {
                 pushShader(e);
-                use(e, ShaderBinding::textured_lit);
+                use(e, GBufferKey.TEXTURED_LIT);
             }
         }
 

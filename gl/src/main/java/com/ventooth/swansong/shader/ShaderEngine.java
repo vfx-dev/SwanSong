@@ -340,10 +340,10 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
         if (isTranslucent) {
             state.updateRenderStage(MCRenderStage.HAND_TRANSLUCENT);
-            use(fixed.manager.hand_water());
+            use(fixed.manager.get(GBufferKey.HAND_WATER));
         } else {
             state.updateRenderStage(MCRenderStage.HAND_SOLID);
-            use(fixed.manager.hand());
+            use(fixed.manager.get(GBufferKey.HAND));
         }
 
         GL11.glDepthMask(true);
@@ -402,9 +402,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             val dst = mcTexture;
 
             if (Texture2D.sizeEquals(src, dst)) {
-                use(fixed.manager.blit_color_identical());
+                use(fixed.manager.blit_color_identical);
             } else {
-                use(fixed.manager.blit_color_mismatched());
+                use(fixed.manager.blit_color_mismatched);
             }
             // I'm paranoid.
             host.bindMainFramebuffer(false);
@@ -520,7 +520,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         fixed = FixedEngineState.init(this, lastDimension, report);
         // TODO: [VEN_PLS_REVIEW] safe to trust active uniforms to skip depth copies?
         sampledTextures = EnumSet.noneOf(CompositeTextureData.class);
-        for (val shader : fixed.manager.loadedShaders()) {
+        for (val shader : fixed.manager.loadedShaders) {
             for (val uniform : shader.getUniforms()
                                      .values()) {
                 val id = BufferNameUtil.gbufferIndexFromName(uniform.name());
@@ -739,8 +739,8 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         if (!DrawBuffers.isMinecraftUpToDate(host, mcFramebuffer, mcTexture)) {
             mcFramebuffer = DrawBuffers.wrapMinecraft(host);
             mcTexture = DrawBuffers.wrapMinecraftTexture(host);
-            if (fixed.manager._final() != null) {
-                fixed.manager._final().framebuffer = mcFramebuffer;
+            if (fixed.manager._final != null) {
+                fixed.manager._final.framebuffer = mcFramebuffer;
             }
         }
 
@@ -761,28 +761,30 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
                  .height(height);
         buffers = fbBuilder.build();
 
-        buffers.attachTo(fixed.manager.gBufferList());
+        buffers.attachTo(fixed.manager.gBufferList);
 
-        if (fixed.manager.deferredList() != null) {
+        if (fixed.manager.deferredList != null) {
             deferredPipeline = CompositePipeline.buildPipeline(this,
                                                                "deferred",
                                                                "DA_",
                                                                fixed.colorDrawBufferConfigs,
                                                                deferredCustomTex,
                                                                customTextures.getOrDefault("deferred", java.util.List.of()),
-                                                               buffers, fixed.manager.deferredList(),
+                                                               buffers,
+                                                               fixed.manager.deferredList,
                                                                width,
                                                                height,
                                                                report);
         }
-        if (fixed.manager.compositeList() != null) {
+        if (fixed.manager.compositeList != null) {
             compositePipeline = CompositePipeline.buildPipeline(this,
                                                                 "composite",
                                                                 "CA_",
                                                                 fixed.colorDrawBufferConfigs,
                                                                 compositeCustomTex,
                                                                 customTextures.getOrDefault("composite", java.util.List.of()),
-                                                                buffers, fixed.manager.compositeList(),
+                                                                buffers,
+                                                                fixed.manager.compositeList,
                                                                 width,
                                                                 height,
                                                                 report);
@@ -791,11 +793,11 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         mcTexture = DrawBuffers.wrapMinecraftTexture(host);
         mcFramebuffer = DrawBuffers.wrapMinecraft(host);
 
-        if (fixed.manager._final() != null) {
-            fixed.manager._final().framebuffer = mcFramebuffer;
+        if (fixed.manager._final != null) {
+            fixed.manager._final.framebuffer = mcFramebuffer;
             finalPipeline = CompositePipeline.buildPipelineFinal(this,
                                                                  buffers,
-                                                                 ObjectLists.singleton(fixed.manager._final()),
+                                                                 ObjectLists.singleton(fixed.manager._final),
                                                                  compositeCustomTex,
                                                                  customTextures.getOrDefault("composite", java.util.List.of()),
                                                                  report);
@@ -824,9 +826,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
         mcFramebuffer = null;
         if (fixed != null) {
-            DrawBuffers.detach(fixed.manager.gBufferList());
-            if (fixed.manager._final() != null) {
-                fixed.manager._final().framebuffer = null;
+            DrawBuffers.detach(fixed.manager.gBufferList);
+            if (fixed.manager._final != null) {
+                fixed.manager._final.framebuffer = null;
             }
         }
 
@@ -899,7 +901,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
             blitSrcSampler.glBindSampler(CompositeTextureData.blitsrc.gpuIndex());
         }
         GL13.glActiveTexture(GL13.GL_TEXTURE0 + CompositeTextureData.blitsrc.gpuIndex());
-        use(fixed.manager.blit_depth_mismatched());
+        use(fixed.manager.blit_depth_mismatched);
         buffers.gDepthTex.bind();
         compositeMesh.drawWithDepth(false);
         if (blitSrcSampler != null) {
@@ -992,9 +994,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
         }
 
         if (sizeEq) {
-            use(fixed.manager.blit_color_identical());
+            use(fixed.manager.blit_color_identical);
         } else {
-            use(fixed.manager.blit_color_mismatched());
+            use(fixed.manager.blit_color_mismatched);
         }
         buffers.tempColor.bind();
 
@@ -1063,9 +1065,9 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
 
         val lastShader = fixed.manager.current();
         if (Texture2D.sizeEquals(srcTex, dstTex)) {
-            use(fixed.manager.blit_depth_identical());
+            use(fixed.manager.blit_depth_identical);
         } else {
-            use(fixed.manager.blit_depth_mismatched());
+            use(fixed.manager.blit_depth_mismatched);
         }
 
         buffers.tempDepth.bind();

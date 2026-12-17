@@ -36,7 +36,7 @@ import java.util.Objects;
 
 @Accessors(fluent = true,
            chain = false)
-public abstract class ManagedShader {
+public abstract sealed class ManagedShader permits BlitShader, CompositeShader, GBufferShader, ShadowShader {
     protected static final Logger log = Share.getLogger();
 
     private static final IntList DEFAULT_RENDER_TARGETS = IntLists.singleton(0);

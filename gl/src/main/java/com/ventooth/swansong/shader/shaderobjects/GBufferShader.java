@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Contract;
 
 import java.util.List;
 
-public class GBufferShader extends ManagedShader {
+public final class GBufferShader extends ManagedShader {
     public GBufferShader(ShaderId loc, CompiledProgram prog) {
         super(loc, prog);
     }
