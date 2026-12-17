@@ -11,12 +11,17 @@
 package com.ventooth.swansong.platform;
 
 import com.ventooth.swansong.mixin.extensions.RenderGlobalExt;
+import com.ventooth.swansong.shader.GBufferKey;
 import com.ventooth.swansong.shader.ShaderEngine;
 import com.ventooth.swansong.shader.StateGraph;
+import com.ventooth.swansong.todo.tess.DanglingWiresTess;
 import lombok.val;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.ventooth.swansong.shader.StateGraph.Node.*;
 
@@ -50,6 +55,20 @@ public class ArchaicShaderEngine extends ShaderEngine<ArchaicShaderState> {
 
     public ArchaicShaderEngine() {
         super(new ArchaicShaderState(), new McHostRenderer(), new McShadowPassRenderer(), STAGE_ORDER);
+    }
+
+    @Override
+    protected List<GBufferKey> gBufferKeys() {
+        val list = new ArrayList<>(super.gBufferKeys());
+        list.addAll(McPrograms.KEYS);
+        return List.copyOf(list);
+    }
+
+    @Override
+    protected List<DanglingWiresTess.AttribMapping> vertexAttribs() {
+        val list = new ArrayList<>(super.vertexAttribs());
+        list.addAll(McPrograms.ATTRIBS);
+        return List.copyOf(list);
     }
 
     /// TODO: Currently we have a 'middle' state where the engine may be either null or not-initialized.

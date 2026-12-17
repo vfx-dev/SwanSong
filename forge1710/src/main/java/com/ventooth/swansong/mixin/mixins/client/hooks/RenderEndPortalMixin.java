@@ -12,6 +12,7 @@ package com.ventooth.swansong.mixin.mixins.client.hooks;
 
 import com.ventooth.swansong.api.ShaderStateInfo;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
+import com.ventooth.swansong.platform.McPrograms;
 import lombok.val;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Final;
@@ -47,14 +48,30 @@ public abstract class RenderEndPortalMixin {
                                              double posZ,
                                              float subTick,
                                              CallbackInfo ci) {
-        if (ArchaicShaderEngine.get().graph().isManaged()) {
-            ci.cancel();
+        val engine = ArchaicShaderEngine.get();
+        if (engine.graph().isManaged()) {
             if (ShaderStateInfo.shadowPassActive()) {
                 // Don't render anything
+                ci.cancel();
                 return;
             }
+            if (engine.hasProgram(McPrograms.PORTAL)) {
+                engine.state().updatePortalEye(false, false, false, true);
+                engine.graph().push(McPrograms.Portal);
+                return;
+            }
+            ci.cancel();
             // Shadersmod style compat
             swan$renderPortalShadersMod(posX, posY, posZ);
+        }
+    }
+
+    @Inject(method = "renderTileEntityAt(Lnet/minecraft/tileentity/TileEntityEndPortal;DDDF)V",
+            at = @At("RETURN"))
+    private void endPortal(TileEntityEndPortal entity, double x, double y, double z, float tickDelta, CallbackInfo ci) {
+        val engine = ArchaicShaderEngine.get();
+        if (engine.graph().isManaged() && engine.hasProgram(McPrograms.PORTAL)) {
+            engine.graph().pop(McPrograms.Portal);
         }
     }
 

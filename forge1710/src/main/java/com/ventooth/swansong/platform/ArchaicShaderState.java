@@ -12,6 +12,7 @@ package com.ventooth.swansong.platform;
 
 import com.ventooth.swansong.shader.ShaderState;
 import com.ventooth.swansong.shader.WorldSample;
+import com.ventooth.swansong.shader.uniform.Uniform;
 import lombok.val;
 
 import net.minecraft.block.Block;
@@ -21,9 +22,30 @@ import net.minecraft.item.Item;
 import net.minecraft.potion.Potion;
 import net.minecraft.world.biome.BiomeGenBase;
 
+import java.util.List;
 import java.util.Map;
 
 public class ArchaicShaderState extends ShaderState {
+    private final boolean[] portalEye = new boolean[4];
+
+    @Override
+    public List<Uniform<?>> extraUniforms() {
+        return List.of(
+                new Uniform.OfBoolean("swan_portalEyeS", () -> portalEye[0], Uniform::set),
+                new Uniform.OfBoolean("swan_portalEyeT", () -> portalEye[1], Uniform::set),
+                new Uniform.OfBoolean("swan_portalEyeR", () -> portalEye[2], Uniform::set),
+                new Uniform.OfBoolean("swan_portalEyeQ", () -> portalEye[3], Uniform::set)
+        );
+    }
+
+    public void updatePortalEye(boolean s, boolean t, boolean r, boolean q) {
+        portalEye[0] = s;
+        portalEye[1] = t;
+        portalEye[2] = r;
+        portalEye[3] = q;
+        updateUniforms();
+    }
+
     @Override
     public double cameraX() {
         val e = Minecraft.getMinecraft().renderViewEntity;

@@ -14,6 +14,9 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.ventooth.swansong.api.ShaderStateInfo;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
+import com.ventooth.swansong.platform.McPrograms;
+import com.ventooth.swansong.platform.McShaderIds;
+import lombok.val;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -41,20 +44,31 @@ public abstract class TileEldritchObeliskRendererMixin {
                             double z,
                             float f,
                             CallbackInfo ci,
-                            @Share("lighting_off") LocalBooleanRef lightingOff) {
+                            @Share("lighting_off") LocalBooleanRef lightingOff,
+                            @Share("portal_pass") LocalBooleanRef portalPass) {
         lightingOff.set(false);
+        portalPass.set(false);
         if (!inrange) {
             return;
         }
 
-        if (ArchaicShaderEngine.get().graph().isManaged()) {
-            inrange = false;
+        val engine = ArchaicShaderEngine.get();
+        if (engine.graph().isManaged()) {
             if (ShaderStateInfo.shadowPassActive()) {
+                inrange = false;
                 return;
             }
 
             GL11.glDisable(GL11.GL_LIGHTING);
             lightingOff.set(true);
+            if (engine.hasProgram(McPrograms.PORTAL)) {
+                engine.graph().push(McPrograms.Portal);
+                engine.state().nextBlockEntity(McShaderIds.endPortalBlockId());
+                engine.state().updatePortalEye(false, false, false, true);
+                portalPass.set(true);
+            } else {
+                inrange = false;
+            }
         }
     }
 
@@ -70,9 +84,15 @@ public abstract class TileEldritchObeliskRendererMixin {
                              double z,
                              float f,
                              CallbackInfo ci,
-                             @Share("lighting_off") LocalBooleanRef lightingOff) {
+                             @Share("lighting_off") LocalBooleanRef lightingOff,
+                             @Share("portal_pass") LocalBooleanRef portalPass) {
         if (lightingOff.get()) {
             GL11.glEnable(GL11.GL_LIGHTING);
+        }
+        if (portalPass.get()) {
+            val engine = ArchaicShaderEngine.get();
+            engine.state().nextBlockEntity(McShaderIds.blockEntityId(te));
+            engine.graph().pop(McPrograms.Portal);
         }
     }
 }
