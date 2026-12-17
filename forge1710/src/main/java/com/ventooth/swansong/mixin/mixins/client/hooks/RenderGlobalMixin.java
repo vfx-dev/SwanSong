@@ -16,7 +16,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.ventooth.swansong.api.SwanSongRenderEvent;
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
+import com.ventooth.swansong.platform.McPrograms;
 import com.ventooth.swansong.platform.McShaderIds;
 import com.ventooth.swansong.platform.WorldProviderRenderer;
 import com.ventooth.swansong.shader.StateGraph;
@@ -38,6 +40,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.WorldProvider;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.IRenderHandler;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.Collections;
 import java.util.List;
@@ -77,10 +80,8 @@ public abstract class RenderGlobalMixin {
     private static void hook_BeginAABBOutline(CallbackInfo ci) {
         val engine = ArchaicShaderEngine.get();
 
-        if (engine.graph()
-                  .isManaged()) {
-            if (engine.graph()
-                      .isShadowPass()) {
+        if (engine.graph().isManaged()) {
+            if (engine.graph().isShadowPass()) {
                 // We don't allow any rendering of bounding boxes in the shadow pass.
                 ci.cancel();
                 return;
@@ -100,10 +101,8 @@ public abstract class RenderGlobalMixin {
     private static void hook_EndAABBOutline(CallbackInfo ci) {
         val engine = ArchaicShaderEngine.get();
 
-        if (engine.graph()
-                  .isManaged()) {
-            engine.graph()
-                  .pop(StateGraph.Stack.AABBOutline);
+        if (engine.graph().isManaged()) {
+            engine.graph().pop(StateGraph.Stack.AABBOutline);
         }
     }
 
@@ -136,10 +135,8 @@ public abstract class RenderGlobalMixin {
         if (ArchaicShaderEngine.isInitialized()) {
             val engine = ArchaicShaderEngine.get();
 
-            if (engine.graph()
-                      .isManaged()) {
-                engine.graph()
-                      .push(StateGraph.Stack.BlockDestroyProgress);
+            if (engine.graph().isManaged()) {
+                engine.graph().push(StateGraph.Stack.BlockDestroyProgress);
             }
         }
     }
@@ -152,10 +149,8 @@ public abstract class RenderGlobalMixin {
         if (ArchaicShaderEngine.isInitialized()) {
             val engine = ArchaicShaderEngine.get();
 
-            if (engine.graph()
-                      .isManaged()) {
-                engine.graph()
-                      .pop(StateGraph.Stack.BlockDestroyProgress);
+            if (engine.graph().isManaged()) {
+                engine.graph().pop(StateGraph.Stack.BlockDestroyProgress);
             }
         }
     }
@@ -182,12 +177,10 @@ public abstract class RenderGlobalMixin {
             // Reset Render Pass
             ForgeHooksClient.setRenderPass(renderPass.get());
 
-            if (engine.graph()
-                      .isShadowPass()) {
+            if (engine.graph().isShadowPass()) {
                 // We don't draw em
             } else {
-                engine.graph()
-                      .moveToEither(StateGraph.Node.RenderWeatherEntities0, StateGraph.Node.RenderWeatherEntities1);
+                engine.graph().moveToEither(StateGraph.Node.RenderWeatherEntities0, StateGraph.Node.RenderWeatherEntities1);
             }
         }
     }
@@ -200,8 +193,7 @@ public abstract class RenderGlobalMixin {
         if (ArchaicShaderEngine.isInitialized()) {
             val engine = ArchaicShaderEngine.get();
 
-            if (engine.graph()
-                      .isShadowPass()) {
+            if (engine.graph().isShadowPass()) {
                 return Collections.emptyList();
             }
         }
@@ -221,13 +213,10 @@ public abstract class RenderGlobalMixin {
             // Reset Render Pass
             ForgeHooksClient.setRenderPass(renderPass.get());
 
-            if (engine.graph()
-                      .isShadowPass()) {
-                engine.graph()
-                      .moveToEither(StateGraph.Node.ShadowEntities0, StateGraph.Node.ShadowEntities1);
+            if (engine.graph().isShadowPass()) {
+                engine.graph().moveToEither(StateGraph.Node.ShadowEntities0, StateGraph.Node.ShadowEntities1);
             } else {
-                engine.graph()
-                      .moveToEither(StateGraph.Node.RenderEntities0, StateGraph.Node.RenderEntities1);
+                engine.graph().moveToEither(StateGraph.Node.RenderEntities0, StateGraph.Node.RenderEntities1);
             }
         }
     }
@@ -260,13 +249,16 @@ public abstract class RenderGlobalMixin {
             // Reset Render Pass
             ForgeHooksClient.setRenderPass(renderPass.get());
 
-            if (engine.graph()
-                      .isShadowPass()) {
-                engine.graph()
-                      .moveToEither(StateGraph.Node.ShadowBlockEntities0, StateGraph.Node.ShadowBlockEntities1);
+            if (engine.graph().isShadowPass()) {
+                engine.graph().moveToEither(StateGraph.Node.ShadowBlockEntities0, StateGraph.Node.ShadowBlockEntities1);
             } else {
-                engine.graph()
-                      .moveToEither(StateGraph.Node.RenderBlockEntities0, StateGraph.Node.RenderBlockEntities1);
+                if (engine.hasProgram(McPrograms.INSTANCED)) {
+                    engine.graph().push(McPrograms.Instanced);
+                    engine.state().resetEntityColor();
+                    MinecraftForge.EVENT_BUS.post(new SwanSongRenderEvent.InstancedEntities(renderPass.get()));
+                    engine.graph().pop(McPrograms.Instanced);
+                }
+                engine.graph().moveToEither(StateGraph.Node.RenderBlockEntities0, StateGraph.Node.RenderBlockEntities1);
             }
         }
     }

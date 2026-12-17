@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -27,6 +28,10 @@ public final class McShaderIds {
     public static int blockId(Block block, int meta) {
         return ArchaicShaderEngine.get()
                                   .remapBlockID(Block.getIdFromBlock(block), meta);
+    }
+
+    public static int endPortalBlockId() {
+        return blockId(Blocks.end_portal, 0);
     }
 
     public static int blockEntityId(TileEntity tileEntity) {

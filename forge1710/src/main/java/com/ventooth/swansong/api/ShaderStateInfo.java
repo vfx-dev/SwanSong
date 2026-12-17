@@ -12,6 +12,7 @@ package com.ventooth.swansong.api;
 
 
 import com.ventooth.swansong.platform.ArchaicShaderEngine;
+import com.ventooth.swansong.platform.McPrograms;
 import lombok.val;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -63,5 +64,17 @@ public final class ShaderStateInfo {
         }
         return engine.graph()
                      .isShadowPass();
+    }
+
+    /**
+     * @return {@code true} if the instanced rendering pass exists
+     */
+    @ApiStatus.Experimental
+    public static boolean instancedPassExists() {
+        val engine = ArchaicShaderEngine.getNullable();
+        if (engine == null) {
+            return false;
+        }
+        return engine.hasProgram(McPrograms.INSTANCED);
     }
 }
