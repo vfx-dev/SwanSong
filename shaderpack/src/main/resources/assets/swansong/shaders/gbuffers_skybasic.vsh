@@ -1,9 +1,13 @@
 #version 120
 
+#define VSH
+
+#include "/libs/fog.glsl"
+
 varying vec4 glcolor;
 
 void main() {
     gl_Position = ftransform();
-    gl_FogFragCoord = length((gl_ModelViewMatrix * gl_Vertex).xyz);
+    setFogCoordinate();
     glcolor = gl_Color;
 }

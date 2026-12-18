@@ -1,5 +1,9 @@
 #version 120
 
+#define FSH
+
+#include "/libs/fog.glsl"
+
 uniform sampler2D texture;
 
 varying vec2 texcoord;
@@ -9,5 +13,5 @@ void main() {
     vec4 color = texture2D(texture, texcoord) * glcolor;
 
 /* DRAWBUFFERS:0 */
-    gl_FragData[0] = color; //gcolor
+    gl_FragData[0] = applyFog(color); //gcolor
 }
