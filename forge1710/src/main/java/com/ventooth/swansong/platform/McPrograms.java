@@ -16,7 +16,7 @@ import com.ventooth.swansong.shader.MCRenderStage;
 import com.ventooth.swansong.shader.ShaderEngine;
 import com.ventooth.swansong.shader.ShaderId;
 import com.ventooth.swansong.shader.StateGraph;
-import com.ventooth.swansong.todo.tess.DanglingWiresTess.AttribMapping;
+import com.ventooth.swansong.shader.compile.AttribMapping;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

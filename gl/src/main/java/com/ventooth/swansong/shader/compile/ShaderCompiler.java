@@ -18,7 +18,6 @@ import com.ventooth.swansong.shader.Report;
 import com.ventooth.swansong.shader.ShaderException;
 import com.ventooth.swansong.shader.loader.PreprocessedProgram;
 import com.ventooth.swansong.shader.loader.ShaderLoader;
-import com.ventooth.swansong.todo.tess.DanglingWiresTess.AttribMapping;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.val;

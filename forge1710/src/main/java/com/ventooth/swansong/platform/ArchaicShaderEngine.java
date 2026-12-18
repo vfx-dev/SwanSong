@@ -14,7 +14,7 @@ import com.ventooth.swansong.mixin.extensions.RenderGlobalExt;
 import com.ventooth.swansong.shader.GBufferKey;
 import com.ventooth.swansong.shader.ShaderEngine;
 import com.ventooth.swansong.shader.StateGraph;
-import com.ventooth.swansong.todo.tess.DanglingWiresTess;
+import com.ventooth.swansong.shader.compile.AttribMapping;
 import lombok.val;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,7 +65,7 @@ public class ArchaicShaderEngine extends ShaderEngine<ArchaicShaderState> {
     }
 
     @Override
-    protected List<DanglingWiresTess.AttribMapping> vertexAttribs() {
+    protected List<AttribMapping> vertexAttribs() {
         val list = new ArrayList<>(super.vertexAttribs());
         list.addAll(McPrograms.ATTRIBS);
         return List.copyOf(list);

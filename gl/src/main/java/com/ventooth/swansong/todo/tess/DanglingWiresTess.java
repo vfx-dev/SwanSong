@@ -10,6 +10,7 @@
 
 package com.ventooth.swansong.todo.tess;
 
+import com.ventooth.swansong.shader.compile.AttribMapping;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectLists;
@@ -41,9 +42,5 @@ public class DanglingWiresTess {
         tempAttribs.add(new AttribMapping(edgeTexCoordAttrib, "swan_edgeTexCoord"));
 
         attribs = ObjectLists.unmodifiable(tempAttribs);
-    }
-
-    public record AttribMapping(int index,
-                                String name) {
     }
 }

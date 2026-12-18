@@ -20,6 +20,7 @@ import com.ventooth.swansong.gl.GLSampler;
 import com.ventooth.swansong.resources.ShaderPackManager;
 import com.ventooth.swansong.resources.pack.DimensionInfo;
 import com.ventooth.swansong.shader.StateGraph.Node;
+import com.ventooth.swansong.shader.compile.AttribMapping;
 import com.ventooth.swansong.shader.config.ConfigEntry;
 import com.ventooth.swansong.shader.loader.config.PackLocalizer;
 import com.ventooth.swansong.shader.shaderobjects.CompositeShader;
@@ -170,7 +171,7 @@ public abstract class ShaderEngine<STATE extends ShaderState> {
     /**
      * {@return the vertex attribute locations bound when compiling programs}
      */
-    protected List<DanglingWiresTess.AttribMapping> vertexAttribs() {
+    protected List<AttribMapping> vertexAttribs() {
         return DanglingWiresTess.attribs;
     }
 
