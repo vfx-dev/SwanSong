@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
-// TODO: [VEN_PLS_REVIEW] do the static fallback chains still match OF?
 public final class GBufferKey {
     private static final AtomicInteger COUNT = new AtomicInteger();
 
