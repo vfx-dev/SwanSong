@@ -12,6 +12,7 @@ import com.ventooth.swansong.shader.StateGraph.Node;
 import com.ventooth.swansong.shader.StateGraph.Stack;
 
 import net.minecraft.block.Block;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.chunk.RenderChunk;
@@ -171,6 +172,25 @@ public abstract class RenderGlobalMixin {
             original.call(minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
         } finally {
             Render.pop(Stack.AABBOutline);
+        }
+    }
+
+    @WrapMethod(method = "drawBoundingBox(Lnet/minecraft/client/renderer/BufferBuilder;DDDDDDFFFF)V")
+    private static void swansong$smoothOutline(BufferBuilder buffer, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, float red, float green, float blue, float alpha, Operation<Void> original) {
+        if (!Render.isManaged()) {
+            original.call(buffer, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
+            return;
+        }
+        double[] x = {minX, minX, maxX, maxX, minX, minX, minX, maxX, maxX, minX, minX, minX, minX, maxX, maxX, maxX, maxX, maxX};
+        double[] y = {minY, minY, minY, minY, minY, minY, maxY, maxY, maxY, maxY, maxY, maxY, minY, maxY, minY, maxY, minY, minY};
+        double[] z = {minZ, minZ, minZ, maxZ, maxZ, minZ, minZ, minZ, maxZ, maxZ, minZ, maxZ, maxZ, maxZ, maxZ, minZ, minZ, minZ};
+        float[] a = {0.0F, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, 0.0F, alpha, 0.0F, alpha, 0.0F, alpha, 0.0F};
+        buffer.pos(x[0], y[0], z[0]).color(red, green, blue, a[0]).endVertex();
+        for (int i = 1; i < x.length; i++) {
+            if (a[i - 1] != a[i]) {
+                buffer.pos(x[i - 1], y[i - 1], z[i - 1]).color(red, green, blue, a[i]).endVertex();
+            }
+            buffer.pos(x[i], y[i], z[i]).color(red, green, blue, a[i]).endVertex();
         }
     }
 
