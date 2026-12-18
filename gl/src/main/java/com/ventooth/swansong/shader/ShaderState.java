@@ -53,7 +53,7 @@ public abstract class ShaderState {
     private final Matrix4d tempMat4d = new Matrix4d();
     private final Vector4d tempVec4d = new Vector4d();
 
-    private final GeneralUniforms uniforms = new GeneralUniforms(this);
+    private GeneralUniforms uniforms;
 
     // region State
     private float subTick = 0F;
@@ -447,7 +447,7 @@ public abstract class ShaderState {
     public void updateAtlasSize(int width, int height) {
         if (atlasSize.x != width || atlasSize.y != height) {
             atlasSize.set(width, height);
-            uniforms.updateAtlasSize();
+            uniforms().updateAtlasSize();
         }
     }
 
@@ -758,6 +758,9 @@ public abstract class ShaderState {
     }
 
     public GeneralUniforms uniforms() {
+        if (uniforms == null) {
+            uniforms = new GeneralUniforms(this);
+        }
         return uniforms;
     }
 
@@ -822,6 +825,6 @@ public abstract class ShaderState {
     }
 
     protected void updateUniforms() {
-        uniforms.updateLive();
+        uniforms().updateLive();
     }
 }
