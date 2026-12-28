@@ -20,6 +20,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.IllegalFormatException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -36,10 +37,14 @@ public abstract class LangPackLocalizer implements PackLocalizer {
     }
 
     private void load(ShaderPack pack, String languageCode) {
-        val path = pack.absolutize(null, "lang/" + languageCode + ".lang");
+        var path = pack.absolutize(null, "lang/" + languageCode + ".lang");
         try {
             if (!pack.has(path)) {
-                return;
+                // Packs made for 1.11 and later use all-lowercase names
+                path = pack.absolutize(null, "lang/" + languageCode.toLowerCase(Locale.ROOT) + ".lang");
+                if (!pack.has(path)) {
+                    return;
+                }
             }
             try (val reader = new BufferedReader(new InputStreamReader(pack.get(path), StandardCharsets.UTF_8))) {
                 String line;
@@ -48,8 +53,8 @@ public abstract class LangPackLocalizer implements PackLocalizer {
                     if (line.isEmpty() || line.charAt(0) == '#' || split < 0) {
                         continue;
                     }
-                    translations.put(line.substring(0, split),
-                                     NUMERIC_FORMAT.matcher(line.substring(split + 1))
+                    translations.put(line.substring(0, split).trim(),
+                                     NUMERIC_FORMAT.matcher(line.substring(split + 1).trim())
                                                    .replaceAll("%$1s"));
                 }
             }

@@ -22,6 +22,7 @@ dependencies {
     compileOnly("commons-io:commons-io:2.4")
     compileOnly("org.jetbrains:annotations:26.1.0")
 
+    testImplementation("it.unimi.dsi:fastutil:8.5.16")
     testImplementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     testImplementation("org.junit.jupiter:junit-jupiter-api:6.0.3")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:6.0.3")

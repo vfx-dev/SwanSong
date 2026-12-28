@@ -35,6 +35,16 @@ class LangPackLocalizerTest {
         Assertions.assertEquals("missing", localizer.packText("missing"));
     }
 
+    @Test
+    void readsLowercaseNamesAndSpacedEntries() {
+        var pack = new MemoryPack(Map.of("/shaders/lang/en_us.lang", "option.a = English a\noption.b = English b\n",
+                                         "/shaders/lang/pt_br.lang", "option.b = Portuguese b\n"));
+        var localizer = new TestLocalizer(pack, "pt_BR");
+
+        Assertions.assertEquals("English a", localizer.packText("option.a"));
+        Assertions.assertEquals("Portuguese b", localizer.packText("option.b"));
+    }
+
     private static final class TestLocalizer extends LangPackLocalizer {
         TestLocalizer(ShaderPack pack, String languageCode) {
             super(pack, languageCode);
