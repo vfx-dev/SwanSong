@@ -321,13 +321,14 @@ public class ShaderPreprocessor {
                 if (commentStart < 0) {
                     continue;
                 }
+                val lineComment = txt.indexOf("//");
+                if (lineComment >= 0 && lineComment < commentStart) {
+                    continue;
+                }
                 if (commentStart == 0) {
                     isInComment = true;
                     newComment = true;
                     i--;
-                    continue;
-                }
-                if (txt.charAt(commentStart - 1) == '/') {
                     continue;
                 }
                 isInComment = true;
