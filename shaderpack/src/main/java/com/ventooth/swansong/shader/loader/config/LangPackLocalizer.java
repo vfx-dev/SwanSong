@@ -20,6 +20,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.IllegalFormatException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -36,10 +37,13 @@ public abstract class LangPackLocalizer implements PackLocalizer {
     }
 
     private void load(ShaderPack pack, String languageCode) {
-        val path = pack.absolutize(null, "lang/" + languageCode + ".lang");
+        var path = pack.absolutize(null, "lang/" + languageCode + ".lang");
         try {
             if (!pack.has(path)) {
-                return;
+                path = pack.absolutize(null, "lang/" + languageCode.toLowerCase(Locale.ROOT) + ".lang");
+                if (!pack.has(path)) {
+                    return;
+                }
             }
             try (val reader = new BufferedReader(new InputStreamReader(pack.get(path), StandardCharsets.UTF_8))) {
                 String line;
